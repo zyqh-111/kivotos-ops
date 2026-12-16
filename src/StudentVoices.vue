@@ -4,6 +4,7 @@ import {Volume2,Play,Pause} from 'lucide-vue-next'
 
 type Clip={Group:string;AudioClip:string;Transcription?:string}
 type Groups=Record<string,Clip[]>
+const catalogs=import.meta.glob<Groups>('../data/generated-voices/*.json',{import:'default'})
 const props=defineProps<{id:number;labels:Record<string,string>;groups:Record<string,string>}>()
 const clips=ref<Groups>({})
 const group=ref('')
@@ -24,8 +25,8 @@ async function toggle(event:Event){
   if(group.value || loading.value) return
   loading.value=true
   try {
-    const catalog:Record<string,Groups>=(await import('../data/cn/voice.min.json')).default
-    clips.value=catalog[props.id]??{}
+    const load=catalogs[`../data/generated-voices/${props.id}.json`]
+    clips.value=load ? await load() : {}
     group.value=categories.value[0]??''
     if(!group.value) message.value='暂无语音'
   }catch{

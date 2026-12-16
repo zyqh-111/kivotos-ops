@@ -3,3 +3,4 @@ dist/
 .env*
 BA-preview.*
 /star-*
+/data/generated-voices/
