@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, onUnmounted } from 'vue'
-import StudentAtlas from './StudentAtlas.vue'
+import { defineAsyncComponent, ref, onUnmounted } from 'vue'
 import {
   House, ContactRound, Swords, Trophy, ClipboardCheck, Crosshair,
   Calculator, ChevronLeft, ChevronRight, Menu, X,
 } from 'lucide-vue-next'
 
+const StudentAtlas = defineAsyncComponent(() => import('./StudentAtlas.vue'))
+const atlasVisited = ref(false)
 const backgrounds = Object.values(import.meta.glob<string>(
   '../background image/*.{webp,jpg}', { eager: true, import: 'default' }
 ))
@@ -30,6 +31,7 @@ const studentRoute = ref(false)
 function syncPage() {
   const path = location.hash.slice(1)
   studentRoute.value = path === '/students' || path.startsWith('/students/')
+  if (studentRoute.value) atlasVisited.value = true
   current.value = pages.find(page => page.path === path || page.path === '/students' && studentRoute.value) ?? pages[0]
   document.title = `${current.value.label} | 基沃托斯作战室`
 }
@@ -99,5 +101,5 @@ onUnmounted(() => narrow.removeEventListener('change', adaptSidebar))
         <ChevronLeft v-else />
       </button>
   </aside>
-  <main :aria-label="current.label"><StudentAtlas v-show="studentRoute" :active="studentRoute" /></main>
+  <main :aria-label="current.label"><StudentAtlas v-if="atlasVisited" v-show="studentRoute" :active="studentRoute" /></main>
 </template>

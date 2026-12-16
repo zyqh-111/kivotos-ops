@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 import { Search, X, SlidersHorizontal, ArrowUp, ArrowDown, Pin, RotateCcw, ChevronDown, ChevronLeft, ChevronRight, Check, Sword, Shield, School, Crosshair, Heart, Sparkles, Ticket, Gift, Star, Flag, Target, Swords, Smile, Meh, Frown, Laugh, SmilePlus } from 'lucide-vue-next'
 import { image, positions, equipmentNames, terrainGrades, typeColors, skillText, type Student, type Equipment } from './student-data'
-import StudentDetail from './StudentDetail.vue'
 import { ArrowLeftRight } from 'lucide-vue-next'
 import { modeGroups, modesOf, studentKey } from './student-modes'
 
+const StudentDetail = defineAsyncComponent(() => import('./StudentDetail.vue'))
 const props = defineProps<{ active: boolean }>()
-const students = ref<Student[]>([])
+const students = shallowRef<Student[]>([])
 const localization = ref<Record<string, Record<string, string>>>({})
 const equipment = ref<Equipment[]>([])
 const loading = ref(false)
