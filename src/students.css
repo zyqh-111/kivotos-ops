@@ -251,11 +251,8 @@ aside { flex: none; }
 .detail-stars img { width:30px; height:30px; object-fit:contain; }
 .detail-navigation { display:flex; gap:8px; }
 .detail-navigation .action { padding:7px; }
-.student-stars img { width:28px; height:28px; object-fit:contain; }
-.weapon-stars img { width:28px; height:28px; object-fit:contain; opacity:.32; filter:saturate(.55); }
-.weapon-stars .lit img { opacity:1; filter:none; }
-.weapon-card .weapon-stars { gap:0; }
-.weapon-card .weapon-stars button { padding:4px 2px; min-height:36px; background:none; }
+.stars-select img { width:28px; height:28px; object-fit:contain; opacity:.32; filter:saturate(.55); }
+.stars-select .lit img { opacity:1; filter:none; }
 .stars { display:flex; gap:1px; }
 .stars img { width:17px; height:17px; object-fit:contain; }
 .skill-type { display:flex; align-items:center; gap:6px; }
@@ -388,9 +385,9 @@ details[open] > summary::after { transform:rotate(225deg); margin-bottom:-4px; }
 .build-row { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid #c9deea; }
 .build-row > span:first-child { font-weight:700; }
 .build-row .stepper > button:first-child,.build-row .stepper > button:last-child { min-width:40px; }
-.stars-select { display:flex; align-items:center; gap:5px; }
-.stars-select button { padding:4px; border:0; background:transparent; color:#ffd700; font-size:23px; text-shadow:0 1px 0 #a87900; box-shadow:none; }
-.stars-select button:disabled { opacity:.45; }
+.stars-select { display:flex; align-items:center; gap:0; }
+.atlas .stars-select button { display:grid; place-items:center; padding:4px 2px; min-height:36px; border:0; background:none; box-shadow:none; cursor:pointer; }
+.atlas .stars-select button:disabled { opacity:1; cursor:default; }
 .gear-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
 .gear-card { display:flex; min-width:0; flex-direction:column; align-items:center; gap:8px; padding:12px 6px; background:#ffffffbb; border:1px solid #c9deea; border-radius:6px; text-align:center; }
 .gear-card > img { width:76px; height:76px; object-fit:contain; }

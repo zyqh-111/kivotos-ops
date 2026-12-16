@@ -39,6 +39,7 @@ const build = ref<Record<string, number>>(readBuild())
 let committed={...build.value}
 const previous=ref<Record<string,number>>()
 const hoverRank=ref(0)
+const hoverStar=ref(0)
 function undo() {
   if(!previous.value) return
   build.value={...previous.value}
@@ -368,8 +369,10 @@ onUnmounted(closeArt)
             <div class="build-row"><span><GraduationCap :size="18"/>学生等级</span>
               <LevelControl label="学生等级" :value="panel.level" :max="caps.StudentMaxLevel" bounds @change="setBuild('studentLevel',$event,1,caps.StudentMaxLevel)" />
             </div>
-            <div class="build-row"><span><Star :size="18"/>星级</span><div class="stars-select" role="group" aria-label="星级">
-              <button v-for="n in 5" :key="n" :disabled="n<rarityMin" :aria-pressed="n===panel.star" @click="setStars(n)"><img src="/rank-gold.png" alt=""></button>
+            <div class="build-row"><span><Star :size="18"/>星级</span><div class="stars-select student-stars" role="group" aria-label="星级" @pointerleave="hoverStar=0">
+              <button v-for="n in 5" :key="n" :disabled="n<rarityMin" :aria-label="`学生${n}星`" :aria-pressed="n===panel.star"
+                :class="{lit:n<=(hoverStar||panel.star)}" @pointerenter="hoverStar=$event.pointerType==='mouse' && n>=rarityMin ? n : 0"
+                @click="setStars(n);hoverStar=0"><img src="/rank-gold.png" alt=""></button>
             </div></div>
             <div class="build-row">
               <label class="passive-config"><input type="checkbox" :checked="!!panel.passive" @change="setBuild('passive',1-panel.passive,0,1)"><SkillIcon :icon="student.Skills[panel.rank>=2?'WeaponPassive':'Passive']?.Icon" :bullet="student.BulletType"/> {{ text('SkillType',panel.rank>=2?'WeaponPassive':'Passive') }}</label>
