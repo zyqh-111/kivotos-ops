@@ -227,7 +227,8 @@ function htmlDescription(skill:import('./student-data').Skill, lv:number) {
     const src=skillAssets[`../images/buff/${id}.webp`]
     const label=custom?.replace(/^['"]|['"]$/g,'') ?? props.localization.BuffName?.[`${buffType}_${key}`] ?? props.localization.Stat?.[key] ?? key
     const tint=kind==='d'?'#0c274c':kind==='c'?'#2f0c4c':kind==='s'?'#4c260c':'#4b100d'
-    const tip=(props.localization.BuffTooltip?.[id] || props.localization.BuffNameLong?.[id] || label).replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')
+    const tip=(props.localization.BuffTooltip?.[id] || props.localization.BuffNameLong?.[id] || label)
+      .replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,'').replace(/"/g,'&quot;').replace(/\r?\n/g,'&#10;')
     return `<button type="button" class="effect" style="color:${tint}" data-tip="${tip}">${src?`<img src="${src}" alt="">`:'◆'}${label}</button>`
   }).replace(/<(?!\/?(?:strong|em|button|br|img)\b)[^>]*>/g,'')
   html=html.replace(/\n/g,'<br>')
