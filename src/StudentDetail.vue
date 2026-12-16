@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onUnmounted, ref, watch } from 'vue'
 import { Check, Undo2 } from 'lucide-vue-next'
 import { buildKey, modesOf, studentKey, readTraining, shareSlots } from './student-modes'
 import { ArrowLeft, Pin, Expand, X, ChevronDown, ChevronUp, Timer, Plus, Minus, Crosshair, GitBranch, Heart, TrendingUp, Package, Star, GraduationCap, Sparkles, ArrowUpRight, MoveRight } from 'lucide-vue-next'
@@ -7,15 +7,15 @@ import { relatedSkills } from './student-skills'
 import SkillIcon from './SkillIcon.vue'
 import RememberedDetails from './RememberedDetails.vue'
 import { image, positions, equipmentNames, terrainGrades, skillText, type Student, type Equipment } from './student-data'
-import StudentStories from './StudentStories.vue'
-import StudentVoices from './StudentVoices.vue'
-import MaterialRow from './MaterialRow.vue'
 import { bonusText, calculateStats, caps, preset, selectStars } from './student-stats'
 import LevelControl from './LevelControl.vue'
 import StatSummary from './StatSummary.vue'
-import TrainingTools from './TrainingTools.vue'
 import BattleEffects from './BattleEffects.vue'
 import { resolveEffects,type EffectChoice } from './battle'
+const StudentStories = defineAsyncComponent(() => import('./StudentStories.vue'))
+const StudentVoices = defineAsyncComponent(() => import('./StudentVoices.vue'))
+const MaterialRow = defineAsyncComponent(() => import('./MaterialRow.vue'))
+const TrainingTools = defineAsyncComponent(() => import('./TrainingTools.vue'))
 const props = defineProps<{
   student: Student; students: Student[]; localization: Record<string, Record<string, string>>
   equipment: Equipment[]; pinned: boolean; detailList: Student[]
