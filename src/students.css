@@ -77,11 +77,10 @@ aside { flex: none; }
 .filter-icon img { width: 24px; height: 24px; object-fit: contain; }
 .filter-icon.monochrome-asset img { filter: brightness(0) saturate(100%) invert(28%) sepia(18%) saturate(1250%) hue-rotate(162deg); }
 .filter-icon.native-asset { background: transparent; }
-.filter-stars .star-asset { width: auto; height: 19px; max-width: 70px; filter: brightness(0) saturate(100%) invert(49%) sepia(92%) saturate(719%) hue-rotate(11deg); }
+.filter-stars img { width: 19px; height: 19px; object-fit: contain; }
 .filter-icon.color-icon { border-radius: 50%; background: var(--option-color); color: white; }
 .filter-icon.color-icon svg { width: 16px; height: 16px; }
-.filter-stars { display: flex; color: #a97a00; gap: 1px; }
-.filter-stars svg { width: 16px; }
+.filter-stars { display: flex; gap: 1px; }
 .terrain-icon { width: 24px; height: 24px; object-fit: contain; filter: brightness(.45); }
 .filter-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #dce9f2; padding: 14px 0 0; margin-top: 10px; font-size: 14px; }
 .filter-footer > div { display: flex; gap: 8px; }

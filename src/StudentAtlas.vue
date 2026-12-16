@@ -148,7 +148,6 @@ function filterImage(key: string, option: string) {
     ArmorType: { LightArmor: '防御属性-轻装甲', HeavyArmor: '防御属性-重装甲', Unarmed: '防御属性-特殊装甲', ElasticArmor: '防御属性-弹力装甲', CompositeArmor: '防御属性-复合装甲' },
     TacticRole: { DamageDealer: '战术类别-输出', Tanker: '战术类别-坦克', Healer: '战术类别-治疗', Supporter: '战术类别-辅助', Vehicle: '战术类别-TS' },
     IsLimited: { '0': '获取方式-常规招募', '1': '获取方式-限定招募' },
-    StarGrade: { '1': '星级-1', '2': '星级-2', '3': '星级-3' },
   }
   const name = names[key]?.[option]
   return name ? filterImages[`../筛选/符号/${name}.svg`] : undefined
@@ -328,7 +327,7 @@ onUnmounted(() => { sizeObserver?.disconnect(); window.removeEventListener('resi
           <div class="filter-options">
             <label v-for="option in field.options" :key="option" :style="{ '--option-color': optionColor(field.key, option) }">
               <input type="checkbox" :checked="filters[field.key]?.includes(option) ?? false" @change="toggle(field.key, option)">
-              <span v-if="field.key === 'StarGrade'" class="filter-stars" :aria-label="label(field.key, option)"><img class="star-asset" :src="filterImage(field.key, option)" alt=""></span>
+              <span v-if="field.key === 'StarGrade'" class="filter-stars" role="img" :aria-label="label(field.key, option)"><img v-for="n in Number(option)" :key="n" src="/rank-gold.png" alt=""></span>
               <template v-else>
                 <span v-if="field.key !== 'Position'" class="filter-icon" :class="{ 'color-icon': optionColor(field.key, option), 'native-asset': filterImage(field.key, option), 'monochrome-asset': ['School', 'TacticRole', 'IsLimited'].includes(field.key) }"><img v-if="filterImage(field.key, option)" :src="filterImage(field.key, option)" alt=""><component v-else :is="optionIcon(field.key, option)" /></span>
                 <span>{{ label(field.key, option) }}</span>
