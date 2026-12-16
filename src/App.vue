@@ -5,7 +5,13 @@ import {
   Calculator, ChevronLeft, ChevronRight, Menu, X,
 } from 'lucide-vue-next'
 
-const StudentAtlas = defineAsyncComponent(() => import('./StudentAtlas.vue'))
+import { loadAtlasData } from './atlas-data'
+
+const StudentAtlas = defineAsyncComponent(() => {
+  // Start data requests alongside the component. The atlas handles errors and retries.
+  void loadAtlasData().catch(() => {})
+  return import('./StudentAtlas.vue')
+})
 const atlasVisited = ref(false)
 const backgrounds = Object.values(import.meta.glob<string>(
   './wallpapers/*.webp', { eager: true, import: 'default' }

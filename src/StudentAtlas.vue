@@ -4,6 +4,7 @@ import { Search, X, SlidersHorizontal, ArrowUp, ArrowDown, Pin, RotateCcw, Chevr
 import { image, positions, equipmentNames, terrainGrades, typeColors, skillText, type Student, type Equipment } from './student-data'
 import { ArrowLeftRight } from 'lucide-vue-next'
 import { modeGroups, modesOf, studentKey } from './student-modes'
+import { loadAtlasData } from './atlas-data'
 
 const StudentDetail = defineAsyncComponent(() => import('./StudentDetail.vue'))
 const props = defineProps<{ active: boolean }>()
@@ -69,11 +70,7 @@ async function load() {
   loading.value = true
   error.value = false
   try {
-    const [s, l, e] = await Promise.all([
-      import('../data/cn/students.min.json'),
-      import('../data/cn/localization.min.json'),
-      import('../data/cn/equipment.min.json'),
-    ])
+    const [s, l, e] = await loadAtlasData()
     students.value = Object.values(s.default) as Student[]
     localization.value = l.default as unknown as Record<string, Record<string, string>>
     equipment.value = Object.values(e.default) as Equipment[]
