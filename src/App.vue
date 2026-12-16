@@ -8,7 +8,7 @@ import {
 const StudentAtlas = defineAsyncComponent(() => import('./StudentAtlas.vue'))
 const atlasVisited = ref(false)
 const backgrounds = Object.values(import.meta.glob<string>(
-  '../background image/*.{webp,jpg}', { eager: true, import: 'default' }
+  './wallpapers/*.webp', { eager: true, import: 'default' }
 ))
 const background = backgrounds[Math.floor(Math.random() * backgrounds.length)]
 
@@ -64,7 +64,7 @@ onUnmounted(() => narrow.removeEventListener('change', adaptSidebar))
 </script>
 
 <template>
-  <img class="wallpaper" :src="background" alt="">
+  <img class="wallpaper" :src="background" alt="" decoding="async" :fetchpriority="studentRoute ? 'low' : 'high'">
   <button v-if="mobile" ref="menu" class="menu" title="打开导航" :inert="drawer"
     aria-controls="navigation" :aria-expanded="drawer" @click="setDrawer(true)"><Menu /></button>
   <div v-if="drawer" class="shade" @click="setDrawer(false)"></div>
