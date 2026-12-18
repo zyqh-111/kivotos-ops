@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright')
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
+try {
+  for (const width of [1366, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, deviceScaleFactor: .6 })
+    page.setDefaultTimeout(5000)
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    await page.goto(`${process.env.ATLAS_URL || 'http://127.0.0.1:5173'}/#/raid`)
+    const faces = page.locator('.face')
+    const settle = () => page.waitForTimeout(780)
+    await faces.first().waitFor()
+    await settle()
+    const rect = await page.locator('.stage').boundingBox()
+    const x = rect.x + rect.width / 2
+    const middle = () => page.evaluate(x => document.elementFromPoint(x,420)?.closest('.face')?.ariaLabel, x)
+    assert.equal(await middle(), '比纳')
+    assert.equal(await faces.count(),width > 710 ? 5 : 3)
+    assert.ok(await page.locator('.art').evaluateAll(images => images.every(image => {
+      const context = document.createElement('canvas').getContext('2d')
+      context.drawImage(image,0,0,16,16)
+      return new Set(context.getImageData(0,0,16,16).data).size > 30
+    })))
+    if (process.env.RAID_SHOTS) await page.screenshot({ path:`${process.env.RAID_SHOTS}/${width}.png` })
+    if (width < 710) await page.mouse.move(width-38,345)
+    else await faces.nth(1).hover()
+    await settle()
+    assert.equal(await page.locator('.active .face').getAttribute('aria-label'),'切赛德')
+    assert.equal(await middle(),'切赛德')
+    const focused = await page.locator('.active').boundingBox()
+    assert.ok(Math.abs(focused.x + focused.width/2 - x) < 2)
+    if (process.env.RAID_SHOTS) await page.screenshot({ path:`${process.env.RAID_SHOTS}/${width}-focus.png` })
+    await page.mouse.wheel(0,120)
+    await settle()
+    assert.equal(await middle(),'白&黑')
+    await page.mouse.move(x,420)
+    await page.mouse.down()
+    await page.mouse.move(x-155,420,{steps:6})
+    await page.waitForTimeout(120)
+    await page.mouse.up()
+    await settle()
+    assert.equal(await middle(),'希罗尼穆斯')
+    await page.keyboard.press('ArrowLeft')
+    await settle()
+    assert.equal(await middle(),'白&黑')
+    const search = page.locator('.tools input')
+    await search.fill('Binah')
+    await page.locator('.star').click()
+    await page.reload()
+    await page.getByTitle('只看收藏').click()
+    assert.equal(await faces.count(),1)
+    await page.locator('.star').click()
+    await page.locator('.empty button').click()
+    await page.locator('.filters > button').click()
+    for (const [name,n] of [['轻装甲',5],['重装甲',4],['弹力装甲',2]]) {
+      await page.getByTitle(name,{exact:true}).click()
+      assert.equal(await faces.count(),width > 710 ? n : Math.min(n,3))
+    }
+    assert.deepEqual(errors,[])
+    await page.close()
+    console.log(width,'passed')
+  }
+} finally { await browser.close() }

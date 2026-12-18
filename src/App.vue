@@ -13,6 +13,7 @@ const StudentAtlas = defineAsyncComponent(() => {
   return import('./StudentAtlas.vue')
 })
 const atlasVisited = ref(false)
+const RaidAtlas = defineAsyncComponent(() => import('./RaidAtlas.vue'))
 const backgrounds = Object.values(import.meta.glob<string>(
   './wallpapers/*.webp', { eager: true, import: 'default' }
 ))
@@ -107,5 +108,8 @@ onUnmounted(() => narrow.removeEventListener('change', adaptSidebar))
         <ChevronLeft v-else />
       </button>
   </aside>
-  <main :aria-label="current.label"><StudentAtlas v-if="atlasVisited" v-show="studentRoute" :active="studentRoute" /></main>
+  <main :aria-label="current.label">
+    <StudentAtlas v-if="atlasVisited" v-show="studentRoute" :active="studentRoute" />
+    <RaidAtlas v-if="current.path === '/raid'" />
+  </main>
 </template>

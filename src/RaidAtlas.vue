@@ -1,0 +1,261 @@
+<script setup lang="ts">
+import { computed, ref, watch, onUnmounted } from 'vue'
+import { Matrix4 } from 'three'
+import { ChevronLeft, ChevronRight, Search, Shield, Star, Swords } from 'lucide-vue-next'
+
+const icons = import.meta.glob<string>('../images/raid/icon/*.png', { eager: true, import: 'default' })
+const shields = import.meta.glob<string>('../筛选/符号/防御属性-*.svg', { eager: true, import: 'default' })
+const armors = ['轻装甲', '重装甲', '特殊装甲', '弹力装甲']
+const colors = ['#cf3450', '#ac7400', '#147fc5', '#904ac4']
+// Preview roster only. Keep the portrait source independent of combat data.
+const roster = ([
+  ['比纳','Binah','Binah',1], ['切赛德','Chesed','Chesed',1],
+  ['白&黑','ShiroKuro','Shirokuro',2], ['希罗尼穆斯','Hieronymus','Hieronymus',0],
+  ['回转 FX Mk.0','Kaiten','KaitenFxMk0',0], ['佩洛洛斯拉','Perorodzilla','Perorozilla',2],
+  ['霍德','HOD','HOD',1], ['格兹','Goz','Goz',2], ['格里高利','Gregorius','EN0005',0],
+  ['气垫船','Hovercraft','RaidHoverCraft',1], ['黑影','Kurokage','EN0006',3],
+  ['格武拉','Geburah','EN0010',0], ['Yesod','Yesod','EN0013',3],
+  ['油桶蟹','Drumbarka','EN0022',2], ['悪夢急行','Nightmare','EN0023',0],
+] as [string,string,string,number][]).map(([name,id,file,armor], i) => ({
+  name, id, armor, number: String(i+1).padStart(2,'0'), image: icons[`../images/raid/icon/Icon_${file}.png`],
+}))
+const shield = (i: number) => shields[`../筛选/符号/防御属性-${armors[i]}.svg`]
+const query = ref('')
+const open = ref(false)
+const armor = ref(-1)
+const onlyStars = ref(false)
+const stars = ref<string[]>(JSON.parse(localStorage.getItem('raid-stars') || '[]'))
+function favorite(id: string) {
+  stars.value = stars.value.includes(id) ? stars.value.filter(x => x !== id) : [...stars.value,id]
+  localStorage.setItem('raid-stars', JSON.stringify(stars.value))
+}
+const results = computed(() => roster.filter(b =>
+  (armor.value < 0 || b.armor === armor.value) && (!onlyStars.value || stars.value.includes(b.id)) &&
+  `${b.name} ${b.id} ${b.number}`.toLowerCase().includes(query.value.trim().toLowerCase())))
+const stage = ref<HTMLElement>()
+const width = ref(0)
+const observer = new ResizeObserver(([entry]) => width.value = entry.contentRect.width)
+watch(stage, el => { if (el) observer.observe(el) })
+const position = ref(0)
+const selected = ref('')
+let target = 0
+let frame = 0
+let timer = 0
+let candidate = ''
+let drag: { x:number, time:number, start:number, speed:number, moved:boolean } | undefined
+function cancelHover() {
+  clearTimeout(timer)
+  candidate = ''
+}
+function clear() {
+  cancelHover()
+  selected.value = ''
+}
+watch(results, () => {
+  clear()
+  cancelAnimationFrame(frame)
+  drag = undefined
+  position.value = target = 0
+})
+const step = computed(() => Math.min(310,width.value * (width.value < 710 ? .55 : .178)))
+function distance(index: number) {
+  const n = results.value.length
+  if (n <= 5 && width.value >= 710) return index - (n-1)/2
+  const diff = index - position.value
+  return diff - n * Math.round(diff/n)
+}
+const panels = computed(() => results.value.map((boss, i) => {
+  const d = distance(i)
+  const active = boss.id === selected.value
+  const back = !!selected.value && !active
+  const compact = width.value < 710
+  const offset = selected.value && !compact && results.value.length <= 5
+    ? i - results.value.findIndex(b => b.id === selected.value) : d
+  const slot = selected.value && !compact && results.value.length <= 5
+    ? offset - results.value.length * Math.round(offset/results.value.length) : d
+  const x = slot * step.value
+  const depth = Math.min(2,Math.abs(slot))
+  const scale = active ? 1.49 : back ? 1 - depth*.09 : compact ? 1.28-depth*.24 : 1+.1*depth+.05*depth**2
+  const matrix = new Matrix4().makeRotationY(slot * (back ? .12 : -.135))
+  matrix.setPosition(x,0,active ? 80 : back ? -80 : 0)
+  return { boss, active, back, slot, style: {
+    transform:`translate(-50%,-50%) matrix3d(${matrix.elements.join(',')})`,
+    height:`${scale*59}%`, width:`${step.value*(active ? 1.26 : back ? .76 : .9)}px`,
+    opacity: Math.min(1, (compact ? 1.5 : 3)-Math.abs(slot))* (back ? .57 : 1),
+    '--armor':colors[boss.armor], '--art':`url("${boss.image}")`,
+  }}
+}).filter(p => p.style.opacity > 0))
+function move(to: number) {
+  clear()
+  cancelAnimationFrame(frame)
+  target = to
+  const start = position.value
+  const time = performance.now()
+  function tick(now: number) {
+    const t = Math.min(1,Math.max(0,(now-time)/400))
+    position.value = start+(target-start)*(1-(1-t)**3)
+    if (t < 1) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
+}
+function select(id: string) {
+  const index = results.value.findIndex(b => b.id === id)
+  if (index < 0) return
+  move(Math.round(position.value + distance(index)))
+  selected.value = id
+}
+function hover(e: PointerEvent,id: string) {
+  if (e.pointerType !== 'mouse' || drag || candidate === id || selected.value === id ||
+      Math.abs(target-position.value) > .01) return
+  cancelHover()
+  candidate = id
+  timer = window.setTimeout(() => select(id),250)
+}
+const rotating = computed(() => results.value.length > (width.value < 710 ? 1 : 5))
+function advance(delta: number) {
+  if (rotating.value) move(Math.round(target) + delta)
+  else if (results.value.length) {
+    const n = results.value.length
+    const i = results.value.findIndex(b => b.id === selected.value)
+    select(results.value[(n+(i < 0 ? Math.floor(n/2) : i)+delta)%n].id)
+  }
+}
+let lastWheel = -Infinity
+function wheel(e: WheelEvent) {
+  if (e.timeStamp-lastWheel < 240 || drag) return
+  lastWheel = e.timeStamp
+  advance(Math.sign(Math.abs(e.deltaX)>Math.abs(e.deltaY) ? e.deltaX : e.deltaY))
+}
+function down(e: PointerEvent) {
+  if (e.button || !e.isPrimary || !rotating.value) return
+  cancelHover()
+  drag = {x:e.clientX, start:position.value, speed:0, time:e.timeStamp, moved:false}
+}
+function slide(e: PointerEvent) {
+  if (!drag || !e.isPrimary) return
+  const dx = drag.x-e.clientX
+  if (!drag.moved && Math.abs(dx)<6) return
+  stage.value?.setPointerCapture(e.pointerId)
+  drag.moved = true
+  clear()
+  cancelAnimationFrame(frame)
+  const next = drag.start+dx/step.value
+  drag.speed = (next-position.value)/Math.max(8,e.timeStamp-drag.time)
+  drag.time = e.timeStamp
+  position.value = next
+}
+function up(e: PointerEvent) {
+  if (drag?.moved) move(Math.round(position.value+(e.timeStamp-drag.time<90 ? Math.max(-3,Math.min(3,drag.speed*130)) : 0)))
+  drag = undefined
+}
+function key(e: KeyboardEvent) {
+  if (e.key === 'Escape') { clear(); open.value = false }
+  if (e.target instanceof HTMLInputElement || document.querySelector('.drawer')) return
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') advance(e.key === 'ArrowRight' ? 1 : -1)
+}
+window.addEventListener('keydown',key)
+onUnmounted(() => {
+  observer.disconnect()
+  cancelHover()
+  cancelAnimationFrame(frame)
+  window.removeEventListener('keydown',key)
+})
+</script>
+
+<template>
+  <section class="raid" @click="open=false">
+    <div class="tools">
+      <h1><Swords />总力战 <small>TOTAL ASSAULT</small></h1>
+      <div class="filters" @click.stop>
+        <button :aria-expanded="open" @click="open=!open"><Shield />{{ armors[armor] || '防御属性' }}</button>
+        <div v-if="open" class="options">
+          <button :aria-pressed="armor===-1" @click="armor=-1">全部</button>
+          <button v-for="(name,i) in armors" :key="name" :title="name" :aria-pressed="armor===i"
+            :style="{background:colors[i]}" @click="armor=armor===i ? -1 : i"><img :src="shield(i)" :alt="name"></button>
+        </div>
+      </div>
+      <button title="只看收藏" :aria-pressed="onlyStars" @click="onlyStars=!onlyStars"><Star /></button>
+      <label><Search /><input v-model="query" type="search" placeholder="搜索 Boss" aria-label="搜索 Boss"></label>
+    </div>
+    <div ref="stage" class="stage" :class="{ rotating }" @wheel.prevent="wheel" @pointerdown="down"
+      @pointermove="slide" @pointerup="up" @pointercancel="up" @pointerleave="clear(); drag=undefined" @click.self="clear">
+      <div v-for="{boss,style,active,back} in panels" :key="boss.id" class="panel" :class="{active,back}" :style="style">
+        <button class="face" :aria-label="boss.name" :aria-pressed="active" @pointermove="hover($event,boss.id)"
+          @pointerleave="cancelHover" @click="active ? clear() : select(boss.id)">
+          <span class="badge"><img :src="shield(boss.armor)" alt="">{{armors[boss.armor]}}</span>
+          <img class="art" :src="boss.image" alt="" draggable="false">
+          <span class="caption"><small>RAID / {{boss.number}}</small><strong>{{boss.name}}</strong>{{boss.id.toUpperCase()}}</span>
+          <i v-for="k in 9" :key="k" :style="{left:`${k*11-5}%`,animationDelay:`-${k*1.43}s`}"></i>
+        </button>
+        <button class="star" :aria-pressed="stars.includes(boss.id)" :title="(stars.includes(boss.id)?'取消收藏':'收藏')+boss.name"
+          @pointerdown.stop @click="favorite(boss.id)"><Star /></button>
+      </div>
+      <div v-if="!results.length" class="empty">没有符合条件的 Boss
+        <button @click="query=''; armor=-1; onlyStars=false">重置筛选</button>
+      </div>
+      <template v-if="rotating">
+        <button class="prev" title="上一个 Boss" @pointerdown.stop @click="advance(-1)"><ChevronLeft /></button>
+        <button class="next" title="下一个 Boss" @pointerdown.stop @click="advance(1)"><ChevronRight /></button>
+      </template>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.raid { position:relative; height:100dvh; isolation:isolate; overflow:clip; container-type:inline-size }
+.tools,.tools label,button,h1,.options,.badge { display:flex; align-items:center; justify-content:center; gap:8px }
+.tools { position:absolute; inset:24px 4% auto; z-index:4; gap:12px }
+h1 { margin:0 12px 0 0; font-size:24px; font-style:italic }
+h1 small { font: bold italic 12px Arial; color:#1674a1 }
+button,label,.options { border-radius:8px; background:#fffffff2; color:#17577b; height:42px; padding:0 12px; font: bold 14px "Microsoft YaHei",sans-serif }
+button { font-weight:bold; white-space:nowrap }
+button:hover,button[aria-expanded=true] { background:#d5f5ff }
+button[aria-pressed=true]:not(.face) { outline:2px solid #28b8ff }
+button[aria-pressed=true] svg { fill:#ffcf45; color:#ffb31d }
+svg,img { width:20px; height:20px; flex:none }
+.filters { all:unset; position:relative; margin-right:auto }
+.options { position:absolute; top:50px; left:0; padding:6px; box-shadow:0 8px 25px #1235 }
+.options button { height:36px; padding:0 9px }
+label { box-shadow:0 3px 10px #1e629326; min-width:0 }
+input { background:none; border:0; width:165px; min-width:0; font-size:15px; color:inherit }
+.stage { position:absolute; inset:80px 0 10px; perspective:1800px; touch-action:pan-y; user-select:none; display:grid; place-content:center }
+.panel { position:absolute; top:50%; left:50%; transition:width .35s,height .25s,filter .35s; filter:drop-shadow(0 13px 10px #0a355940) }
+.stage:not(.rotating) .panel { transition:all .4s }
+.back { filter:brightness(.65) blur(1.6px) }
+.active { z-index:2; filter:drop-shadow(0 0 16px #24cafbbb) }
+.face { position:absolute; inset:0; width:100%; height:100%; padding:0; overflow:hidden; color:white;
+  border:2px solid #acf3ff; border-radius:50% / 3%; background:#102a44; box-shadow:inset 0 0 22px #00aaff80 }
+.face::before,.face::after { content:''; position:absolute; inset:0 }
+.face::before { background:var(--art) center/cover; filter:blur(12px); opacity:.55 }
+.face::after { background:repeating-linear-gradient(transparent 0 3px,#14273616 3px 4px),linear-gradient(#03132799,transparent 30% 58%,#041729ed 90%); box-shadow:inset 0 0 16px #37ccff77 }
+.art { position:absolute; width:100%; height:77%; top:8%; object-fit:cover; mask-image:linear-gradient(transparent,#000 22% 80%,transparent); transition:height .4s,top .4s }
+.active .art { height:58%; top:18%; object-fit:cover; mask-image:linear-gradient(transparent,#000 15% 85%,transparent) }
+.badge,.caption,.star { position:absolute; z-index:1 }
+.badge { top:6%; left:5%; font-size:12px; gap:4px; padding:4px 6px; border-radius:4px; background:var(--armor) }
+.badge img { width:16px; height:16px }
+.star { top:5%; right:4%; width:32px; height:32px; padding:0; background:#07203999; color:white; border:0 }
+.star:hover { background:#17699e }
+.caption { bottom:7%; inset-inline:3%; font: bold 11px Arial; color:#bdeeff; overflow-wrap:anywhere }
+.caption small { color:#70f5ff; font:bold italic 12px monospace }
+strong { display:block; color:white; margin:5px 0; font-size:20px }
+i { position:absolute; bottom:0; width:3px; height:6px; background:#afffff; box-shadow:0 0 7px cyan; animation:spark 5s infinite linear; z-index:1 }
+@keyframes spark { from { transform:translateY(0) rotate(35deg) } to { transform:translateY(-63vh) rotate(180deg); opacity:0 } }
+.prev,.next { position:absolute; top:calc(50% - 21px); z-index:3; width:36px; padding:0 }
+.prev { left:1% } .next { right:1% }
+.empty { display:grid; gap:18px; font-weight:bold }
+@container (max-width:950px) {
+  h1 small { display:none }
+  strong { font-size:16px }
+  .badge { font-size:11px; padding:3px; gap:2px }
+  .star { right:2%; width:26px; height:26px }
+}
+@container (max-width:710px) {
+  .tools { top:14px; flex-wrap:wrap; gap:6px }
+  h1 { flex-basis:100%; margin:0; font-size:21px; height:46px }
+  h1 small { display:inline }
+  label { flex:1 }
+  input { width:100% }
+  .stage { top:116px }
+  .panel { max-height:560px }
+}
+</style>
