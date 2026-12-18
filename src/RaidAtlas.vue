@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, onUnmounted } from 'vue'
 import { Matrix4 } from 'three'
+import RaidDetail from './RaidDetail.vue'
 import { ChevronLeft, ChevronRight, Search, Shield, Star, Swords } from 'lucide-vue-next'
 
 const icons = import.meta.glob<string>('../images/raid/icon/*.png', { eager: true, import: 'default' })
@@ -32,6 +33,23 @@ function favorite(id: string) {
 const results = computed(() => roster.filter(b =>
   (armor.value < 0 || b.armor === armor.value) && (!onlyStars.value || stars.value.includes(b.id)) &&
   `${b.name} ${b.id} ${b.number}`.toLowerCase().includes(query.value.trim().toLowerCase())))
+const route = ref(location.hash)
+const detail = computed(() => roster.find(b => route.value === `#/raid/${b.id}`))
+const sequence = computed(() => detail.value && results.value.includes(detail.value) ? results.value : roster)
+function syncDetail() {
+  route.value = location.hash
+  clear()
+  open.value = false
+  drag = undefined
+}
+function enter(e: MouseEvent, id: string) {
+  if (e instanceof PointerEvent && e.pointerType === 'touch' && selected.value !== id) {
+    select(id)
+    return
+  }
+  location.hash = `/raid/${id}`
+}
+window.addEventListener('hashchange', syncDetail)
 const stage = ref<HTMLElement>()
 const width = ref(0)
 const observer = new ResizeObserver(([entry]) => width.value = entry.contentRect.width)
@@ -149,12 +167,14 @@ function up(e: PointerEvent) {
   drag = undefined
 }
 function key(e: KeyboardEvent) {
+  if (detail.value) return
   if (e.key === 'Escape') { clear(); open.value = false }
   if (e.target instanceof HTMLInputElement || document.querySelector('.drawer')) return
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') advance(e.key === 'ArrowRight' ? 1 : -1)
 }
 window.addEventListener('keydown',key)
 onUnmounted(() => {
+  window.removeEventListener('hashchange', syncDetail)
   observer.disconnect()
   cancelHover()
   cancelAnimationFrame(frame)
@@ -164,7 +184,7 @@ onUnmounted(() => {
 
 <template>
   <section class="raid" @click="open=false">
-    <div class="tools">
+    <div class="tools" :inert="!!detail">
       <h1><Swords />总力战 <small>TOTAL ASSAULT</small></h1>
       <div class="filters" @click.stop>
         <button :aria-expanded="open" @click="open=!open"><Shield />{{ armors[armor] || '防御属性' }}</button>
@@ -177,11 +197,11 @@ onUnmounted(() => {
       <button title="只看收藏" :aria-pressed="onlyStars" @click="onlyStars=!onlyStars"><Star /></button>
       <label><Search /><input v-model="query" type="search" placeholder="搜索 Boss" aria-label="搜索 Boss"></label>
     </div>
-    <div ref="stage" class="stage" :class="{ rotating }" @wheel.prevent="wheel" @pointerdown="down"
+    <div ref="stage" class="stage" :inert="!!detail" :class="{ rotating }" @wheel.prevent="wheel" @pointerdown="down"
       @pointermove="slide" @pointerup="up" @pointercancel="up" @pointerleave="clear(); drag=undefined" @click.self="clear">
       <div v-for="{boss,style,active,back} in panels" :key="boss.id" class="panel" :class="{active,back}" :style="style">
         <button class="face" :aria-label="boss.name" :aria-pressed="active" @pointermove="hover($event,boss.id)"
-          @pointerleave="cancelHover" @click="active ? clear() : select(boss.id)">
+          @pointerleave="cancelHover" @click="enter($event,boss.id)">
           <span class="badge"><img :src="shield(boss.armor)" alt="">{{armors[boss.armor]}}</span>
           <img class="art" :src="boss.image" alt="" draggable="false">
           <span class="caption"><small>RAID / {{boss.number}}</small><strong>{{boss.name}}</strong>{{boss.id.toUpperCase()}}</span>
@@ -198,11 +218,21 @@ onUnmounted(() => {
         <button class="next" title="下一个 Boss" @pointerdown.stop @click="advance(1)"><ChevronRight /></button>
       </template>
     </div>
+    <Transition name="brief">
+      <RaidDetail v-if="detail" :boss="detail" :sequence="sequence" :armor="armors[detail.armor]"
+        :shield="shield(detail.armor)" :color="colors[detail.armor]" :starred="stars.includes(detail.id)"
+        @favorite="favorite(detail.id)" />
+    </Transition>
   </section>
 </template>
 
 <style scoped>
 .raid { position:relative; height:100dvh; isolation:isolate; overflow:clip; container-type:inline-size }
+.brief-enter-active,.brief-leave-active { transition:opacity .45s }
+.brief-enter-from,.brief-leave-to { opacity:0 }
+.stage,.tools { transition:opacity .35s }
+.stage[inert],.tools[inert] { opacity:0 }
+.stage[inert] i { animation-play-state:paused }
 .tools,.tools label,button,h1,.options,.badge { display:flex; align-items:center; justify-content:center; gap:8px }
 .tools { position:absolute; inset:24px 4% auto; z-index:4; gap:12px }
 h1 { margin:0 12px 0 0; font-size:24px; font-style:italic }

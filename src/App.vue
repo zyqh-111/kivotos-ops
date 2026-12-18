@@ -39,7 +39,8 @@ function syncPage() {
   const path = location.hash.slice(1)
   studentRoute.value = path === '/students' || path.startsWith('/students/')
   if (studentRoute.value) atlasVisited.value = true
-  current.value = pages.find(page => page.path === path || page.path === '/students' && studentRoute.value) ?? pages[0]
+  current.value = pages.find(page => page.path === path || page.path === '/students' && studentRoute.value
+    || page.path === '/raid' && path.startsWith('/raid/')) ?? pages[0]
   document.title = `${current.value.label} | 基沃托斯作战室`
 }
 syncPage()
