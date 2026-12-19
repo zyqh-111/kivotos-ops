@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch, onUnmounted } from 'vue'
+import RaidIntel from './RaidIntel.vue'
 import { ArrowLeft, ChevronUp, ChevronDown, Star, Crosshair, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
 
 type Boss = { name:string, id:string, number:string, image:string }
@@ -22,6 +23,11 @@ const profiles: Record<string,[string,string[],string]> = {
 const levels = ['NORMAL','HARD','VERY HARD','HARDCORE','EXTREME','INSANE','TORMENT','LUNATIC']
 const tabs = ['综合概览','属性数据','技能详情','特殊机制','推荐学生','推荐阵容']
 const tab = ref(0)
+const skill = ref(0)
+function inspectSkill(i:number) {
+  skill.value = i
+  tab.value = 2
+}
 const folded = ref(false)
 const level = ref(5)
 const terrain = ref(0)
@@ -89,11 +95,13 @@ onUnmounted(() => window.removeEventListener('keydown',keyboard))
           <button class="fold" :title="folded?'展开立绘':'收起立绘'" @click="folded=!folded"><PanelLeftOpen v-if="folded"/><PanelLeftClose v-else/></button>
           <button v-for="(name,i) in tabs" :key="name" :aria-pressed="tab===i" @click="tab=i">{{name}}</button>
         </div>
-        <div class="readout" :key="boss.id+tab">
-          <small>RAID {{boss.number}} &nbsp; / &nbsp; {{boss.id.toUpperCase()}}</small>
+        <div class="readout" :key="boss.id+tab+level+terrain">
+          <small>RAID {{boss.number}} &nbsp; / &nbsp; {{boss.id.toUpperCase()}}　·　示例数据</small>
           <h3>{{tabs[tab]}}</h3>
           <div class="summary">{{boss.name}}　 /　{{levels[level]}}　 /　{{profile[1][terrain]}}</div>
-          <div class="pending"><Crosshair/>情报待补充</div>
+          <RaidIntel :boss="boss.id" :armor="armor" :attack="attack" :level="level" :tab="tab"
+            :levels="levels.slice(0,boss.id==='Chesed'?7:8)" :skill="skill"
+            @inspect="inspectSkill" @navigate="tab=$event"/>
         </div>
       </div>
     </div>
@@ -130,11 +138,9 @@ select { background:#0b2139db; color:white; border:1px solid #84ccff69; padding:
 .tabs button { flex:1; white-space:nowrap; color:#afcfe3; background:transparent; border:none; box-shadow:none; border-radius:0; height:58px; padding:0 9px; font-size:15px }
 .tabs button:hover,.tabs button[aria-pressed=true] { color:#fff; box-shadow:inset 0 -3px #5ce7ff; background:linear-gradient(transparent,#23cfff2b) }
 .tabs .fold { flex:0 }
-.readout { flex:1; padding:5%; overflow:auto; animation:reveal .24s ease-out; display:flex; flex-direction:column }
-h3 { font-size:24px; margin:8px 0 18px }
-.summary { border-block:1px solid #7adfff44; padding:14px 0; color:#c1edff; font-size:14px }
-.pending { margin:auto; display:grid; justify-items:center; gap:14px; color:#8eacc4; padding:20px 0 }
-.pending svg { width:48px; height:48px; opacity:.55 }
+.readout { flex:1; padding:4%; overflow:auto; animation:reveal .24s ease-out; scrollbar-color:#52839f transparent }
+h3 { font-size:22px; margin:6px 0 }
+.summary { border-bottom:1px solid #7adfff44; padding:0 0 12px; color:#c1edff; font-size:14px }
 .brief-enter-from .projection,.brief-leave-to .projection { transform:translateX(33cqw) scale(.75) }
 .brief-enter-from .intel,.brief-leave-to .intel { transform:translateX(70cqw) }
 .fragments { position:absolute; inset:0; pointer-events:none }
