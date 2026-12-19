@@ -5,7 +5,8 @@ import { ArrowLeft, ChevronUp, ChevronDown, Star, Crosshair, PanelLeftClose, Pan
 
 type Boss = { name:string, id:string, number:string, image:string }
 const props = defineProps<{
-  boss:Boss, sequence:Boss[], armor:string, shield:string, color:string, starred:boolean
+  boss:Boss, sequence:Boss[], armor:string, shield:string, color:string, starred:boolean,
+  route:string, effects:string
 }>()
 defineEmits<{ favorite:[] }>()
 const attacks = import.meta.glob<string>('../筛选/符号/攻击属性-*.svg', { eager:true, import:'default' })
@@ -22,15 +23,25 @@ const profiles: Record<string,[string,string[],string]> = {
 }
 const levels = ['NORMAL','HARD','VERY HARD','HARDCORE','EXTREME','INSANE','TORMENT','LUNATIC']
 const tabs = ['综合概览','属性数据','技能详情','特殊机制','推荐学生','推荐阵容']
-const tab = ref(0)
-const skill = ref(0)
+function readState() {
+  const params = new URLSearchParams(props.route.split('?')[1] || '')
+  return {
+    tab: Math.max(0,Math.min(5,Number(params.get('tab') || 0))),
+    skill: Math.max(0,Math.min(2,Number(params.get('skill') || 0))),
+    level: Math.max(0,Number(params.get('level') || 5)),
+    terrain: Math.max(0,Number(params.get('terrain') || 0)),
+  }
+}
+const initial = readState()
+const tab = ref(initial.tab)
+const skill = ref(initial.skill)
 function inspectSkill(i:number) {
   skill.value = i
   tab.value = 2
 }
 const folded = ref(false)
-const level = ref(5)
-const terrain = ref(0)
+const level = ref(initial.level)
+const terrain = ref(initial.terrain)
 const profile = computed(() => profiles[props.boss.id])
 const attack = computed(() => level.value < 5 ? '普通' : profile.value[0])
 const index = computed(() => props.sequence.indexOf(props.boss))
@@ -38,9 +49,25 @@ watch(() => props.boss.id, () => {
   terrain.value = 0
   level.value = Math.min(level.value, props.boss.id === 'Chesed' ? 6 : 7)
 })
+watch([tab,skill,level,terrain], () => {
+  const params = new URLSearchParams(props.route.split('?')[1] || '')
+  params.set('tab',String(tab.value))
+  params.set('skill',String(skill.value))
+  params.set('level',String(level.value))
+  params.set('terrain',String(terrain.value))
+  const next = `#/raid/${props.boss.id}?${params}`
+  if (location.hash !== next) history.replaceState(null,'',next)
+})
 function navigate(delta:number) {
   const next = props.sequence[index.value + delta]
-  if (next) location.replace(`#/raid/${next.id}`)
+  if (next) {
+    const params = new URLSearchParams()
+    params.set('tab',String(tab.value))
+    params.set('skill',String(skill.value))
+    params.set('level',String(level.value))
+    params.set('terrain',String(terrain.value))
+    location.replace(`#/raid/${next.id}?${params}`)
+  }
 }
 function back() { location.hash = '/raid' }
 function keyboard(e:KeyboardEvent) {
@@ -67,7 +94,7 @@ onUnmounted(() => window.removeEventListener('keydown',keyboard))
         <Star :fill="starred ? '#ffc949' : 'none'"/><span>{{starred?'已收藏':'收藏'}}</span>
       </button>
     </div>
-    <div class="body">
+    <div class="body" :class="`effects-${effects}`">
       <div class="subject">
         <div class="name"><h2>{{boss.name}}</h2><b>{{boss.id.toUpperCase()}}</b></div>
         <div class="projection">

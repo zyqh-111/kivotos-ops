@@ -2,7 +2,7 @@
 import { computed, ref, watch, onUnmounted } from 'vue'
 import { Matrix4 } from 'three'
 import RaidDetail from './RaidDetail.vue'
-import { ChevronLeft, ChevronRight, Search, Shield, Star, Swords } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Search, Shield, Star, Swords, History, Sparkles } from 'lucide-vue-next'
 
 const icons = import.meta.glob<string>('../images/raid/icon/*.png', { eager: true, import: 'default' })
 const shields = import.meta.glob<string>('../筛选/符号/防御属性-*.svg', { eager: true, import: 'default' })
@@ -21,10 +21,23 @@ const roster = ([
   name, id, armor, number: String(i+1).padStart(2,'0'), image: icons[`../images/raid/icon/Icon_${file}.png`],
 }))
 const shield = (i: number) => shields[`../筛选/符号/防御属性-${armors[i]}.svg`]
-const query = ref('')
+const query = ref(sessionStorage.getItem('raid-query') || '')
 const open = ref(false)
-const armor = ref(-1)
-const onlyStars = ref(false)
+const armor = ref(Number(sessionStorage.getItem('raid-armor') ?? -1))
+const onlyStars = ref(sessionStorage.getItem('raid-only')==='true')
+watch([query,armor,onlyStars],()=>{
+  sessionStorage.setItem('raid-query',query.value)
+  sessionStorage.setItem('raid-armor',String(armor.value))
+  sessionStorage.setItem('raid-only',String(onlyStars.value))
+})
+const menu = ref('')
+const effects = ref(localStorage.getItem('raid-effects') || (matchMedia('(prefers-reduced-motion: reduce)').matches?'关闭':'完整'))
+watch(effects,value=>localStorage.setItem('raid-effects',value))
+const recent = ref((localStorage.getItem('raid-recent') || '').split(',').filter(id=>roster.some(b=>b.id===id)))
+function clearRecent() {
+  recent.value = []
+  localStorage.removeItem('raid-recent')
+}
 const stars = ref<string[]>(JSON.parse(localStorage.getItem('raid-stars') || '[]'))
 function favorite(id: string) {
   stars.value = stars.value.includes(id) ? stars.value.filter(x => x !== id) : [...stars.value,id]
@@ -34,10 +47,16 @@ const results = computed(() => roster.filter(b =>
   (armor.value < 0 || b.armor === armor.value) && (!onlyStars.value || stars.value.includes(b.id)) &&
   `${b.name} ${b.id} ${b.number}`.toLowerCase().includes(query.value.trim().toLowerCase())))
 const route = ref(location.hash)
-const detail = computed(() => roster.find(b => route.value === `#/raid/${b.id}`))
+const detail = computed(() => roster.find(b => route.value.split('?')[0] === `#/raid/${b.id}`))
+watch(detail,b=>{
+  if (!b) return
+  recent.value=[b.id,...recent.value.filter(id=>id!==b.id)].slice(0,8)
+  localStorage.setItem('raid-recent',recent.value.join(','))
+},{immediate:true})
 const sequence = computed(() => detail.value && results.value.includes(detail.value) ? results.value : roster)
 function syncDetail() {
   route.value = location.hash
+  menu.value = ''
   clear()
   open.value = false
   drag = undefined
@@ -54,9 +73,10 @@ const stage = ref<HTMLElement>()
 const width = ref(0)
 const observer = new ResizeObserver(([entry]) => width.value = entry.contentRect.width)
 watch(stage, el => { if (el) observer.observe(el) })
-const position = ref(0)
+const position = ref(Number(sessionStorage.getItem('raid-position') || 0))
 const selected = ref('')
-let target = 0
+let target = position.value
+watch(position,v=>{ if(Number.isInteger(v)) sessionStorage.setItem('raid-position',String(v)) })
 let frame = 0
 let timer = 0
 let candidate = ''
@@ -107,6 +127,7 @@ function move(to: number) {
   clear()
   cancelAnimationFrame(frame)
   target = to
+  if (effects.value==='关闭') { position.value=to; return }
   const start = position.value
   const time = performance.now()
   function tick(now: number) {
@@ -168,7 +189,7 @@ function up(e: PointerEvent) {
 }
 function key(e: KeyboardEvent) {
   if (detail.value) return
-  if (e.key === 'Escape') { clear(); open.value = false }
+  if (e.key === 'Escape') { clear(); open.value = false; menu.value='' }
   if (e.target instanceof HTMLInputElement || document.querySelector('.drawer')) return
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') advance(e.key === 'ArrowRight' ? 1 : -1)
 }
@@ -183,11 +204,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="raid" @click="open=false">
+  <section class="raid" :data-effects="effects" @click="open=false; menu=''">
     <div class="tools" :inert="!!detail">
       <h1><Swords />总力战 <small>TOTAL ASSAULT</small></h1>
       <div class="filters" @click.stop>
-        <button :aria-expanded="open" @click="open=!open"><Shield />{{ armors[armor] || '防御属性' }}</button>
+        <button :aria-expanded="open" @click="open=!open; menu=''"><Shield />{{ armors[armor] || '防御属性' }}</button>
         <div v-if="open" class="options">
           <button :aria-pressed="armor===-1" @click="armor=-1">全部</button>
           <button v-for="(name,i) in armors" :key="name" :title="name" :aria-pressed="armor===i"
@@ -196,16 +217,31 @@ onUnmounted(() => {
       </div>
       <button title="只看收藏" :aria-pressed="onlyStars" @click="onlyStars=!onlyStars"><Star /></button>
       <label><Search /><input v-model="query" type="search" placeholder="搜索 Boss" aria-label="搜索 Boss"></label>
+      <div class="utilities" @click.stop="open=false">
+        <button title="最近浏览" :aria-expanded="menu==='history'" @click="menu=menu==='history'?'':'history'"><History/></button>
+        <button title="特效等级" :aria-expanded="menu==='effects'" @click="menu=menu==='effects'?'':'effects'"><Sparkles/></button>
+        <div v-if="menu" class="popup">
+          <template v-if="menu==='history'">
+            <b>{{recent.length?'最近浏览':'暂无浏览记录'}}</b>
+            <a v-for="id in recent" :key="id" :href="`#/raid/${id}`">{{roster.find(b=>b.id===id)?.name}}</a>
+            <button v-if="recent.length" @click="clearRecent">清空记录</button>
+          </template>
+          <template v-else>
+            <b>特效等级</b>
+            <button v-for="mode in ['完整','精简','关闭']" :key="mode" :aria-pressed="effects===mode" @click="effects=mode;menu=''">{{mode}}</button>
+          </template>
+        </div>
+      </div>
     </div>
     <div ref="stage" class="stage" :inert="!!detail" :class="{ rotating }" @wheel.prevent="wheel" @pointerdown="down"
-      @pointermove="slide" @pointerup="up" @pointercancel="up" @pointerleave="clear(); drag=undefined" @click.self="clear">
+      @pointermove="slide" @pointerup="up" @pointercancel="up" @pointerleave="if ($event.pointerType==='mouse') clear(); drag=undefined" @click.self="clear">
       <div v-for="{boss,style,active,back} in panels" :key="boss.id" class="panel" :class="{active,back}" :style="style">
         <button class="face" :aria-label="boss.name" :aria-pressed="active" @pointermove="hover($event,boss.id)"
           @pointerleave="cancelHover" @click="enter($event,boss.id)">
           <span class="badge"><img :src="shield(boss.armor)" alt="">{{armors[boss.armor]}}</span>
           <img class="art" :src="boss.image" alt="" draggable="false">
           <span class="caption"><small>RAID / {{boss.number}}</small><strong>{{boss.name}}</strong>{{boss.id.toUpperCase()}}</span>
-          <i v-for="k in 9" :key="k" :style="{left:`${k*11-5}%`,animationDelay:`-${k*1.43}s`}"></i>
+          <i v-for="k in (effects==='完整' && !detail ? 9 : 0)" :key="k" :style="{left:`${k*11-5}%`,animationDelay:`-${k*1.43}s`}"></i>
         </button>
         <button class="star" :aria-pressed="stars.includes(boss.id)" :title="(stars.includes(boss.id)?'取消收藏':'收藏')+boss.name"
           @pointerdown.stop @click="favorite(boss.id)"><Star /></button>
@@ -219,7 +255,7 @@ onUnmounted(() => {
       </template>
     </div>
     <Transition name="brief">
-      <RaidDetail v-if="detail" :boss="detail" :sequence="sequence" :armor="armors[detail.armor]"
+      <RaidDetail v-if="detail" :route="route" :effects="effects" :boss="detail" :sequence="sequence" :armor="armors[detail.armor]"
         :shield="shield(detail.armor)" :color="colors[detail.armor]" :starred="stars.includes(detail.id)"
         @favorite="favorite(detail.id)" />
     </Transition>
@@ -228,6 +264,12 @@ onUnmounted(() => {
 
 <style scoped>
 .raid { position:relative; height:100dvh; isolation:isolate; overflow:clip; container-type:inline-size }
+.utilities { display:flex; gap:6px; position:relative }
+.popup { position:absolute; right:0; top:48px; background:white; display:grid; gap:6px; width:150px; max-height:60dvh; overflow:auto; padding:12px; border-radius:6px; box-shadow:0 6px 22px #102c4855 }
+.popup a { padding:6px; color:#17577b; text-decoration:none }
+.popup a:hover,.popup button[aria-pressed=true] { background:#d5f5ff }
+.raid[data-effects="关闭"] :deep(*) { animation:none!important; transition:none!important }
+.raid:not([data-effects="完整"]) .back { filter:brightness(.7) }
 .brief-enter-active,.brief-leave-active { transition:opacity .45s }
 .brief-enter-from,.brief-leave-to { opacity:0 }
 .stage,.tools { transition:opacity .35s }
@@ -280,6 +322,9 @@ i { position:absolute; bottom:0; width:3px; height:6px; background:#afffff; box-
   .star { right:2%; width:26px; height:26px }
 }
 @container (max-width:710px) {
+  .utilities { position:absolute; top:2px; right:0 }
+  .utilities button { padding:0 7px }
+  h1 small { display:none!important }
   .tools { top:14px; flex-wrap:wrap; gap:6px }
   h1 { flex-basis:100%; margin:0; font-size:21px; height:46px }
   h1 small { display:inline }
