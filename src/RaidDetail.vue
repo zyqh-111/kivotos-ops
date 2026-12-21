@@ -3,7 +3,7 @@ import { computed, ref, watch, onUnmounted } from 'vue'
 import RaidIntel from './RaidIntel.vue'
 import { ArrowLeft, ChevronUp, ChevronDown, Star, Crosshair, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
 
-type Boss = { name:string, id:string, number:string, image:string }
+type Boss = { name:string, id:string, number:string, image:string, portrait:string, portraitShape:string }
 const props = defineProps<{
   boss:Boss, sequence:Boss[], armor:string, shield:string, color:string, starred:boolean,
   route:string, effects:string
@@ -98,8 +98,8 @@ onUnmounted(() => window.removeEventListener('keydown',keyboard))
       <div class="subject">
         <div class="name"><h2>{{boss.name}}</h2><b>{{boss.id.toUpperCase()}}</b></div>
         <div class="projection">
-          <div class="portrait" :key="boss.id">
-            <img :src="boss.image" :alt="boss.name">
+          <div class="portrait" :key="boss.id" :style="{'--portrait-ratio':boss.portraitShape==='square'?'1 / 1':'13 / 4'}">
+            <img :class="boss.portraitShape" :src="boss.portrait" :alt="boss.name">
             <i v-for="n in 26" :key="n" :style="{'--x':`${(n*37)%100}%`,'--delay':`${-n*.31}s`}"></i>
           </div>
           <div class="fragments" aria-hidden="true">
@@ -151,10 +151,10 @@ svg,.settings img { width:19px; height:19px }
 .name b,.readout small { color:var(--accent); font:bold italic 16px monospace }
 h2 { font-size:32px; margin:0 0 6px }
 .projection { display:grid; place-items:center; position:relative; transition:transform .45s; min-height:0 }
-.portrait { position:absolute; width:min(86%,34vh); max-height:96%; aspect-ratio:1; animation:reveal .45s ease-out }
-.portrait img { width:100%; height:100%; object-fit:contain; mask-image:radial-gradient(circle closest-side,black 73%,transparent 100%) }
-.portrait::before,.portrait::after { content:''; position:absolute; inset:0; border-radius:50%; border:1px solid var(--accent); box-shadow:0 0 20px #ffffff21; opacity:.7 }
-.portrait::after { inset:-4%; border:2px dashed var(--accent); opacity:.4; animation:orbit 55s linear infinite }
+.portrait { position:absolute; width:min(94%,520px); max-height:80%; aspect-ratio:var(--portrait-ratio); animation:reveal .45s ease-out }
+.portrait img { width:100%; height:100%; object-fit:contain; mask-image:none; filter:drop-shadow(0 0 18px color-mix(in srgb,var(--accent),transparent 58%)) }
+.portrait::before,.portrait::after { content:''; position:absolute; inset:-8px; border:1px solid color-mix(in srgb,var(--accent),transparent 45%); clip-path:polygon(0 0,18% 0,18% 1px,1px 1px,1px 18%,0 18%,0 0,100% 0,100% 18%,calc(100% - 1px) 18%,calc(100% - 1px) 1px,82% 1px,82% 0); opacity:.65; pointer-events:none }
+.portrait::after { inset:-15px; opacity:.25; clip-path:none; border-color:var(--accent); animation:orbit 55s linear infinite }
 i { position:absolute; left:var(--x); bottom:0; background:var(--accent); width:3px; height:6px; animation:drift 3s var(--delay) infinite linear }
 .settings { display:grid; grid-template-columns:1fr 1fr; gap:14px 8px; max-width:360px; width:100%; margin:auto }
 .settings small,label { display:block; text-align:left; font-size:13px; color:#e2f6ff }
@@ -191,7 +191,7 @@ h3 { font-size:22px; margin:6px 0 }
   .name b { font-size:13px }
   .settings { grid-column:2; grid-row:1/3; align-self:center; gap:10px 4px }
   .settings b,select { font-size:12px; padding:0; gap:3px }
-  .portrait { width:min(80%,145px) }
+  .portrait { width:min(90%,330px); max-height:95% }
   .tabs .fold,.bar span { display:none }
   .tabs button { font-size:13px; height:44px; padding:0 3px; justify-content:center }
   .brief-enter-from .projection,.brief-leave-to .projection { transform:translate(28cqw,26vh) }

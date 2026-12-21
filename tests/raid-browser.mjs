@@ -18,6 +18,9 @@ try {
     const middle = () => page.evaluate(x => document.elementFromPoint(x,420)?.closest('.face')?.ariaLabel, x)
     assert.equal(await middle(), '比纳')
     assert.equal(await faces.count(),width > 710 ? 5 : 3)
+    assert.ok(await page.locator('.art').evaluateAll(images =>
+      images.length > 0 && images.every(image => image.complete && image.naturalWidth >= 240
+        && new URL(image.src).pathname.includes('/images/raid/portrait/Boss_Portrait_'))))
     assert.ok(await page.locator('.art').evaluateAll(images => images.every(image => {
       const context = document.createElement('canvas').getContext('2d')
       context.drawImage(image,0,0,16,16)
@@ -69,6 +72,8 @@ try {
     assert.equal(await detail.locator('h2').innerText(),'比纳')
     assert.ok(await detail.getByTitle('上一个 Boss').isDisabled())
     assert.ok(await detail.locator('img').evaluateAll(images=>images.every(img=>img.naturalWidth>0)))
+    assert.ok(await detail.locator('.portrait img').evaluate(image =>
+      image.complete && image.naturalWidth >= 240 && image.naturalWidth > image.clientWidth * 1.5))
     const tab = name => detail.locator('.tabs').getByText(name,{exact:true}).click()
     await detail.getByText('公义之火').click()
     assert.equal(await detail.locator('h4').innerText(),'公义之火')
@@ -104,4 +109,17 @@ try {
     await page.close()
     console.log(width,'passed')
   }
+  const assets = await browser.newPage({ viewport:{width:1366,height:800} })
+  for (const [id,width] of [
+    ['Binah',650],['Chesed',650],['ShiroKuro',650],['Hieronymus',650],['Kaiten',650],
+    ['Perorozilla',650],['HOD',650],['Goz',650],['Gregorius',650],['Hovercraft',650],
+    ['Kurokage',650],['Geburah',240],['Yesod',240],['Drumbarka',240],['Nightmare',240],
+  ]) {
+    await assets.goto(`${process.env.ATLAS_URL || 'http://127.0.0.1:5173'}/#/raid/${id}`)
+    const image = assets.locator('.portrait img')
+    await image.waitFor()
+    assert.equal(await image.evaluate(img=>img.naturalWidth),width,id)
+  }
+  await assets.close()
+  console.log('15 portrait assets passed')
 } finally { await browser.close() }
