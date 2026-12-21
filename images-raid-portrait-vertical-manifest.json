@@ -1,0 +1,112 @@
+{
+  "generated": "2026-12-21T16:24:24.924798",
+  "spec": "1080x1920 JPEG",
+  "method": "official horizontal banner -> vertical poster (accent glow bg + lanczos upscale + sharpen)",
+  "roster": [
+    {
+      "devName": "Binah",
+      "name": "比纳",
+      "armor": "重装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "Binah_vertical.jpg"
+    },
+    {
+      "devName": "Chesed",
+      "name": "切赛德",
+      "armor": "重装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "Chesed_vertical.jpg"
+    },
+    {
+      "devName": "Shirokuro",
+      "name": "白&黑",
+      "armor": "特殊装甲",
+      "source": "SchaleDB 官方立绘 650×200",
+      "file": "Shirokuro_vertical.jpg"
+    },
+    {
+      "devName": "Hieronymus",
+      "name": "希罗尼穆斯",
+      "armor": "轻装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "Hieronymus_vertical.jpg"
+    },
+    {
+      "devName": "KaitenFxMk0",
+      "name": "回转 FX Mk.0",
+      "armor": "轻装甲",
+      "source": "SchaleDB 官方立绘 650×200",
+      "file": "KaitenFxMk0_vertical.jpg"
+    },
+    {
+      "devName": "Perorozilla",
+      "name": "佩洛洛斯拉",
+      "armor": "特殊装甲",
+      "source": "SchaleDB 官方立绘 650×200",
+      "file": "Perorozilla_vertical.jpg"
+    },
+    {
+      "devName": "HOD",
+      "name": "霍德",
+      "armor": "重装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "HOD_vertical.jpg"
+    },
+    {
+      "devName": "Goz",
+      "name": "格兹",
+      "armor": "特殊装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "Goz_vertical.jpg"
+    },
+    {
+      "devName": "EN0005",
+      "name": "格里高利",
+      "armor": "轻装甲",
+      "source": "SchaleDB 官方立绘 650×200",
+      "file": "EN0005_vertical.jpg"
+    },
+    {
+      "devName": "RaidHoverCraft",
+      "name": "气垫船",
+      "armor": "重装甲",
+      "source": "SchaleDB 官方立绘 650×200",
+      "file": "RaidHoverCraft_vertical.jpg"
+    },
+    {
+      "devName": "EN0006",
+      "name": "黑影",
+      "armor": "弹力装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "EN0006_vertical.jpg"
+    },
+    {
+      "devName": "EN0010",
+      "name": "格武拉",
+      "armor": "轻装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "EN0010_vertical.jpg"
+    },
+    {
+      "devName": "EN0013",
+      "name": "Yesod",
+      "armor": "弹力装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "EN0013_vertical.jpg"
+    },
+    {
+      "devName": "EN0022",
+      "name": "油桶蟹",
+      "armor": "特殊装甲",
+      "source": "Fandom 官方 Banner 923×284",
+      "file": "EN0022_vertical.jpg"
+    },
+    {
+      "devName": "EN0023",
+      "name": "悪夢急行",
+      "armor": "轻装甲",
+      "source": "SchaleDB 官方立绘 650×200",
+      "file": "EN0023_vertical.jpg"
+    }
+  ]
+}
