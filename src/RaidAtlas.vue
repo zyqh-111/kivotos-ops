@@ -64,8 +64,13 @@ function syncDetail() {
   open.value = false
   drag = undefined
 }
-function enter(e: MouseEvent, id: string) {
-  if (e instanceof PointerEvent && e.pointerType === 'touch' && selected.value !== id) {
+function enter(e: MouseEvent,id: string) {
+  if (suppressClick && e.detail > 0) {
+    suppressClick = false
+    clearTimeout(suppressClickTimer)
+    return
+  }
+  if (selected.value !== id) {
     select(id)
     return
   }
@@ -81,16 +86,22 @@ const selected = ref('')
 let target = position.value
 watch(position,v=>{ if(Number.isInteger(v)) sessionStorage.setItem('raid-position',String(v)) })
 let frame = 0
-let timer = 0
-let candidate = ''
+let suppressClick = false
+let suppressClickTimer = 0
 let drag: { x:number, time:number, start:number, speed:number, moved:boolean } | undefined
-function cancelHover() {
-  clearTimeout(timer)
-  candidate = ''
-}
 function clear() {
-  cancelHover()
   selected.value = ''
+}
+function resetStage() {
+  move(0)
+}
+function clickStage(e: MouseEvent) {
+  if (suppressClick && e.detail > 0) {
+    suppressClick = false
+    clearTimeout(suppressClickTimer)
+    return
+  }
+  resetStage()
 }
 watch(results, () => {
   clear()
@@ -134,7 +145,7 @@ function move(to: number) {
   const start = position.value
   const time = performance.now()
   function tick(now: number) {
-    const t = Math.min(1,Math.max(0,(now-time)/400))
+    const t = Math.min(1,Math.max(0,(now-time)/700))
     position.value = start+(target-start)*(1-(1-t)**3)
     if (t < 1) frame = requestAnimationFrame(tick)
   }
@@ -145,13 +156,6 @@ function select(id: string) {
   if (index < 0) return
   move(Math.round(position.value + distance(index)))
   selected.value = id
-}
-function hover(e: PointerEvent,id: string) {
-  if (e.pointerType !== 'mouse' || drag || candidate === id || selected.value === id ||
-      Math.abs(target-position.value) > .01) return
-  cancelHover()
-  candidate = id
-  timer = window.setTimeout(() => select(id),250)
 }
 const rotating = computed(() => results.value.length > (width.value < 710 ? 1 : 5))
 function advance(delta: number) {
@@ -170,7 +174,6 @@ function wheel(e: WheelEvent) {
 }
 function down(e: PointerEvent) {
   if (e.button || !e.isPrimary || !rotating.value) return
-  cancelHover()
   drag = {x:e.clientX, start:position.value, speed:0, time:e.timeStamp, moved:false}
 }
 function slide(e: PointerEvent) {
@@ -187,12 +190,17 @@ function slide(e: PointerEvent) {
   position.value = next
 }
 function up(e: PointerEvent) {
-  if (drag?.moved) move(Math.round(position.value+(e.timeStamp-drag.time<90 ? Math.max(-3,Math.min(3,drag.speed*130)) : 0)))
+  if (drag?.moved) {
+    move(Math.round(position.value+(e.timeStamp-drag.time<90 ? Math.max(-3,Math.min(3,drag.speed*130)) : 0)))
+    suppressClick = true
+    clearTimeout(suppressClickTimer)
+    suppressClickTimer = window.setTimeout(() => { suppressClick = false },250)
+  }
   drag = undefined
 }
 function key(e: KeyboardEvent) {
   if (detail.value) return
-  if (e.key === 'Escape') { clear(); open.value = false; menu.value='' }
+  if (e.key === 'Escape') { resetStage(); open.value = false; menu.value='' }
   if (e.target instanceof HTMLInputElement || document.querySelector('.drawer')) return
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') advance(e.key === 'ArrowRight' ? 1 : -1)
 }
@@ -200,7 +208,7 @@ window.addEventListener('keydown',key)
 onUnmounted(() => {
   window.removeEventListener('hashchange', syncDetail)
   observer.disconnect()
-  cancelHover()
+  clearTimeout(suppressClickTimer)
   cancelAnimationFrame(frame)
   window.removeEventListener('keydown',key)
 })
@@ -237,10 +245,9 @@ onUnmounted(() => {
       </div>
     </div>
     <div ref="stage" class="stage" :inert="!!detail" :class="{ rotating }" @wheel.prevent="wheel" @pointerdown="down"
-      @pointermove="slide" @pointerup="up" @pointercancel="up" @pointerleave="if ($event.pointerType==='mouse') clear(); drag=undefined" @click.self="clear">
+      @pointermove="slide" @pointerup="up" @pointercancel="up" @pointerleave="drag=undefined" @click.self="clickStage">
       <div v-for="{boss,style,active,back} in panels" :key="boss.id" class="panel" :class="{active,back}" :style="style">
-        <button class="face" :aria-label="boss.name" :aria-pressed="active" @pointermove="hover($event,boss.id)"
-          @pointerleave="cancelHover" @click="enter($event,boss.id)">
+        <button class="face" :aria-label="boss.name" :aria-pressed="active" @click="enter($event,boss.id)">
           <span class="badge"><img :src="shield(boss.armor)" alt="">{{armors[boss.armor]}}</span>
           <img class="art" :src="boss.image" alt="" draggable="false">
           <span class="caption"><small>RAID / {{boss.number}}</small><strong>{{boss.name}}</strong>{{boss.id.toUpperCase()}}</span>
