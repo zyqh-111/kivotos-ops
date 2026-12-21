@@ -294,24 +294,31 @@ button { font-weight:bold; white-space:nowrap }
 button:hover,button[aria-expanded=true] { background:#d5f5ff }
 button[aria-pressed=true]:not(.face) { outline:2px solid #28b8ff }
 button[aria-pressed=true] svg { fill:#ffcf45; color:#ffb31d }
+button:focus-visible { outline:2px solid #48d9ff; outline-offset:2px }
 svg,img { width:20px; height:20px; flex:none }
 .filters { all:unset; position:relative; margin-right:auto }
 .options { position:absolute; top:50px; left:0; padding:6px; box-shadow:0 8px 25px #1235 }
 .options button { height:36px; padding:0 9px }
+.options button[aria-pressed=true],.popup button[aria-pressed=true] { border-radius:6px }
 label { box-shadow:0 3px 10px #1e629326; min-width:0 }
 input { background:none; border:0; width:165px; min-width:0; font-size:15px; color:inherit }
 .stage { position:absolute; inset:80px 0 10px; perspective:1800px; touch-action:pan-y; user-select:none; display:grid; place-content:center }
-.panel { position:absolute; top:50%; left:50%; transition:width .35s,height .25s,filter .35s; filter:drop-shadow(0 13px 10px #0a355940) }
-.stage:not(.rotating) .panel { transition:all .4s }
+.panel { position:absolute; top:50%; left:50%; transition:width .45s,height .45s,filter .7s; filter:drop-shadow(0 13px 10px #0a355940) }
+.stage:not(.rotating) .panel { transition:all .7s }
 .back { filter:brightness(.65) blur(1.6px) }
-.active { z-index:2; filter:drop-shadow(0 0 16px #24cafbbb) }
+.active { z-index:2; filter:drop-shadow(0 0 14px #24cafb99) }
 .face { position:absolute; inset:0; width:100%; height:100%; padding:0; overflow:hidden; color:white;
-  border:2px solid #acf3ff; border-radius:50% / 3%; background:#102a44; box-shadow:inset 0 0 22px #00aaff80 }
+  border:2px solid #8bd9ee; border-radius:50% / 3%; background:#102a44; box-shadow:inset 0 0 22px #00aaff55;
+  transition:border-color .25s,box-shadow .25s }
+.face:hover { background:#102a44 }
+.face:focus-visible { outline:3px solid #b7f5ff; outline-offset:4px }
 .face::before,.face::after { content:''; position:absolute; inset:0 }
 .face::before { background:var(--art) center/cover; filter:blur(12px); opacity:.55 }
-.face::after { background:repeating-linear-gradient(transparent 0 3px,#14273616 3px 4px),linear-gradient(#03132799,transparent 30% 58%,#041729ed 90%); box-shadow:inset 0 0 16px #37ccff77 }
-.art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mask-image:linear-gradient(transparent,#000 12% 82%,transparent); transition:filter .4s }
-.active .art { mask-image:linear-gradient(transparent,#000 8% 88%,transparent) }
+.face::after { background:repeating-linear-gradient(transparent 0 4px,#1427360b 4px 5px),
+  linear-gradient(#04182b9c 0,#04182b40 14%,transparent 28% 66%,#04182b9c 100%);
+  box-shadow:inset 0 0 16px #37ccff55; pointer-events:none }
+.art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.active .face { border-color:#c7f7ff; box-shadow:inset 0 0 24px #00aaff68,0 0 0 1px #6ce8ff66 }
 .badge,.caption,.star { position:absolute; z-index:1 }
 .badge { top:6%; left:5%; font-size:12px; gap:4px; padding:4px 6px; border-radius:4px; background:var(--armor) }
 .badge img { width:16px; height:16px }
