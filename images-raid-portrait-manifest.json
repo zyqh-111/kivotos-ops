@@ -1,0 +1,443 @@
+{
+  "generated": "2026-12-21T16:06:43.452231",
+  "source": "SchaleDB",
+  "roster": [
+    {
+      "name": "比纳",
+      "devName": "Binah",
+      "armor": "重装甲",
+      "image": "Boss_Portrait_Binah_Lobby.png",
+      "resolution": "650×200",
+      "size": "39KB"
+    },
+    {
+      "name": "切赛德",
+      "devName": "Chesed",
+      "armor": "重装甲",
+      "image": "Boss_Portrait_Chesed_Lobby.png",
+      "resolution": "650×200",
+      "size": "50KB"
+    },
+    {
+      "name": "白&黑",
+      "devName": "Shirokuro",
+      "armor": "特殊装甲",
+      "image": "Boss_Portrait_Shirokuro_Lobby.png",
+      "resolution": "650×200",
+      "size": "40KB"
+    },
+    {
+      "name": "希罗尼穆斯",
+      "devName": "Hieronymus",
+      "armor": "轻装甲",
+      "image": "Boss_Portrait_Hieronymus_Lobby.png",
+      "resolution": "650×200",
+      "size": "29KB"
+    },
+    {
+      "name": "回转 FX Mk.0",
+      "devName": "KaitenFxMk0",
+      "armor": "轻装甲",
+      "image": "Boss_Portrait_KaitenFxMk0_Lobby.png",
+      "resolution": "650×200",
+      "size": "30KB"
+    },
+    {
+      "name": "佩洛洛斯拉",
+      "devName": "Perorozilla",
+      "armor": "特殊装甲",
+      "image": "Boss_Portrait_Perorozilla_Lobby.png",
+      "resolution": "650×200",
+      "size": "14KB"
+    },
+    {
+      "name": "霍德",
+      "devName": "HOD",
+      "armor": "重装甲",
+      "image": "Boss_Portrait_HOD_Lobby.png",
+      "resolution": "650×200",
+      "size": "50KB"
+    },
+    {
+      "name": "格兹",
+      "devName": "Goz",
+      "armor": "特殊装甲",
+      "image": "Boss_Portrait_Goz_Lobby.png",
+      "resolution": "650×200",
+      "size": "22KB"
+    },
+    {
+      "name": "格里高利",
+      "devName": "EN0005",
+      "armor": "轻装甲",
+      "image": "Boss_Portrait_EN0005_Lobby.png",
+      "resolution": "650×200",
+      "size": "44KB"
+    },
+    {
+      "name": "气垫船",
+      "devName": "RaidHoverCraft",
+      "armor": "重装甲",
+      "image": "Boss_Portrait_RaidHoverCraft_Lobby.png",
+      "resolution": "650×200",
+      "size": "58KB"
+    },
+    {
+      "name": "黑影",
+      "devName": "EN0006",
+      "armor": "弹力装甲",
+      "image": "Boss_Portrait_EN0006_Lobby.png",
+      "resolution": "650×200",
+      "size": "39KB"
+    },
+    {
+      "name": "格武拉",
+      "devName": "EN0010",
+      "armor": "轻装甲",
+      "image": "Boss_Portrait_EN0010_Lobby.webp",
+      "resolution": "240×240",
+      "size": "17KB"
+    },
+    {
+      "name": "Yesod",
+      "devName": "EN0013",
+      "armor": "弹力装甲",
+      "image": "Boss_Portrait_EN0013_Lobby.webp",
+      "resolution": "240×240",
+      "size": "19KB"
+    },
+    {
+      "name": "油桶蟹",
+      "devName": "EN0022",
+      "armor": "特殊装甲",
+      "image": "Boss_Portrait_EN0022_Lobby.webp",
+      "resolution": "240×240",
+      "size": "17KB"
+    },
+    {
+      "name": "悪夢急行",
+      "devName": "EN0023",
+      "armor": "轻装甲",
+      "image": "Boss_Portrait_EN0023_Lobby.webp",
+      "resolution": "240×240",
+      "size": "26KB"
+    }
+  ],
+  "all_files": [
+    {
+      "file": "Boss_Portrait_Binah_Colour_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 43266
+    },
+    {
+      "file": "Boss_Portrait_Binah_Colour_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 43725
+    },
+    {
+      "file": "Boss_Portrait_Binah_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 42707
+    },
+    {
+      "file": "Boss_Portrait_Binah_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 40328
+    },
+    {
+      "file": "Boss_Portrait_Binah_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 41106
+    },
+    {
+      "file": "Boss_Portrait_Binah_LobbyBG_Street.png",
+      "resolution": "631x200",
+      "bytes": 39606
+    },
+    {
+      "file": "Boss_Portrait_Chesed_Colour_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 36970
+    },
+    {
+      "file": "Boss_Portrait_Chesed_Colour_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 46049
+    },
+    {
+      "file": "Boss_Portrait_Chesed_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 46011
+    },
+    {
+      "file": "Boss_Portrait_Chesed_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 52112
+    },
+    {
+      "file": "Boss_Portrait_Chesed_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 43287
+    },
+    {
+      "file": "Boss_Portrait_Chesed_LobbyBG_Outdoor.png",
+      "resolution": "631x200",
+      "bytes": 43897
+    },
+    {
+      "file": "Boss_Portrait_EN0002_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 25487
+    },
+    {
+      "file": "Boss_Portrait_EN0002_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 35583
+    },
+    {
+      "file": "Boss_Portrait_EN0005_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 46259
+    },
+    {
+      "file": "Boss_Portrait_EN0005_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 45183
+    },
+    {
+      "file": "Boss_Portrait_EN0005_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 43430
+    },
+    {
+      "file": "Boss_Portrait_EN0006_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 40638
+    },
+    {
+      "file": "Boss_Portrait_EN0006_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 40562
+    },
+    {
+      "file": "Boss_Portrait_EN0006_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 38854
+    },
+    {
+      "file": "Boss_Portrait_EN0008_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 44819
+    },
+    {
+      "file": "Boss_Portrait_EN0010_Lobby.webp",
+      "resolution": "240x240",
+      "bytes": 18008
+    },
+    {
+      "file": "Boss_Portrait_EN0013_Lobby.webp",
+      "resolution": "240x240",
+      "bytes": 19472
+    },
+    {
+      "file": "Boss_Portrait_EN0022_Lobby.webp",
+      "resolution": "240x240",
+      "bytes": 17708
+    },
+    {
+      "file": "Boss_Portrait_EN0023_Lobby.webp",
+      "resolution": "240x240",
+      "bytes": 27318
+    },
+    {
+      "file": "Boss_Portrait_Goz_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 28933
+    },
+    {
+      "file": "Boss_Portrait_Goz_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 23254
+    },
+    {
+      "file": "Boss_Portrait_Goz_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 46084
+    },
+    {
+      "file": "Boss_Portrait_Goz_LobbyBG_Outdoor.png",
+      "resolution": "631x200",
+      "bytes": 51297
+    },
+    {
+      "file": "Boss_Portrait_HOD_Colour_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 47801
+    },
+    {
+      "file": "Boss_Portrait_HOD_Colour_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 40155
+    },
+    {
+      "file": "Boss_Portrait_HOD_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 44089
+    },
+    {
+      "file": "Boss_Portrait_HOD_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 51765
+    },
+    {
+      "file": "Boss_Portrait_HOD_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 35340
+    },
+    {
+      "file": "Boss_Portrait_HOD_LobbyBG_Indoor.png",
+      "resolution": "631x200",
+      "bytes": 41507
+    },
+    {
+      "file": "Boss_Portrait_Hieronymus_Colour_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 33177
+    },
+    {
+      "file": "Boss_Portrait_Hieronymus_Colour_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 41137
+    },
+    {
+      "file": "Boss_Portrait_Hieronymus_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 35091
+    },
+    {
+      "file": "Boss_Portrait_Hieronymus_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 30149
+    },
+    {
+      "file": "Boss_Portrait_Hieronymus_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 45250
+    },
+    {
+      "file": "Boss_Portrait_Hieronymus_LobbyBG_Street.png",
+      "resolution": "631x200",
+      "bytes": 46785
+    },
+    {
+      "file": "Boss_Portrait_HoverCraft_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 49737
+    },
+    {
+      "file": "Boss_Portrait_HoverCraft_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 41227
+    },
+    {
+      "file": "Boss_Portrait_KaitenFxMk0_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 47019
+    },
+    {
+      "file": "Boss_Portrait_KaitenFxMk0_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 31416
+    },
+    {
+      "file": "Boss_Portrait_KaitenFxMk0_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 45735
+    },
+    {
+      "file": "Boss_Portrait_KaitenFxMk0_LobbyBG_Street.png",
+      "resolution": "631x200",
+      "bytes": 45352
+    },
+    {
+      "file": "Boss_Portrait_Perorozilla_Colour_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 34250
+    },
+    {
+      "file": "Boss_Portrait_Perorozilla_Colour_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 41713
+    },
+    {
+      "file": "Boss_Portrait_Perorozilla_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 19317
+    },
+    {
+      "file": "Boss_Portrait_Perorozilla_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 15298
+    },
+    {
+      "file": "Boss_Portrait_Perorozilla_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 45914
+    },
+    {
+      "file": "Boss_Portrait_Perorozilla_LobbyBG_Outdoor.png",
+      "resolution": "631x200",
+      "bytes": 41968
+    },
+    {
+      "file": "Boss_Portrait_RaidHoverCraft_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 54393
+    },
+    {
+      "file": "Boss_Portrait_RaidHoverCraft_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 59807
+    },
+    {
+      "file": "Boss_Portrait_RaidHoverCraft_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 41252
+    },
+    {
+      "file": "Boss_Portrait_ShiroKuro_Colour_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 40336
+    },
+    {
+      "file": "Boss_Portrait_ShiroKuro_Colour_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 45516
+    },
+    {
+      "file": "Boss_Portrait_Shirokuro_Insane_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 34697
+    },
+    {
+      "file": "Boss_Portrait_Shirokuro_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 41504
+    },
+    {
+      "file": "Boss_Portrait_Shirokuro_LobbyBG.png",
+      "resolution": "631x200",
+      "bytes": 43153
+    },
+    {
+      "file": "Boss_Portrait_Shirokuro_LobbyBG_Indoor.png",
+      "resolution": "631x200",
+      "bytes": 39505
+    },
+    {
+      "file": "Boss_Portrait_WakamoSwimsuit_Lobby.png",
+      "resolution": "650x200",
+      "bytes": 58987
+    }
+  ]
+}
