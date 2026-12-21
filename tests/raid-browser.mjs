@@ -19,8 +19,14 @@ try {
     assert.equal(await middle(), '比纳')
     assert.equal(await faces.count(),width > 710 ? 5 : 3)
     assert.ok(await page.locator('.art').evaluateAll(images =>
-      images.length > 0 && images.every(image => image.complete && image.naturalWidth >= 240
-        && new URL(image.src).pathname.includes('/images/raid/portrait/Boss_Portrait_'))))
+      images.length > 0 && images.every(image => image.complete && image.naturalWidth >= 360
+        && new URL(image.src).pathname.includes('/images/raid/icon-hd/Icon_'))))
+    assert.ok(await page.locator('.art').evaluateAll(images => images.every(image => {
+      const face = image.closest('.face').getBoundingClientRect()
+      const art = image.getBoundingClientRect()
+      return getComputedStyle(image).objectFit === 'cover'
+        && face.width-art.width < 6 && face.height-art.height < 6
+    })))
     assert.ok(await page.locator('.art').evaluateAll(images => images.every(image => {
       const context = document.createElement('canvas').getContext('2d')
       context.drawImage(image,0,0,16,16)

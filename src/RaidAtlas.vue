@@ -4,7 +4,7 @@ import { Matrix4 } from 'three'
 import RaidDetail from './RaidDetail.vue'
 import { ChevronLeft, ChevronRight, Search, Shield, Star, Swords, History, Sparkles } from 'lucide-vue-next'
 
-const icons = import.meta.glob<string>('../images/raid/icon/*.png', { eager: true, import: 'default' })
+const icons = import.meta.glob<string>('../images/raid/icon-hd/*.png', { eager: true, import: 'default' })
 const portraits = import.meta.glob<string>('../images/raid/portrait/Boss_Portrait_*_Lobby.{png,webp}', { eager: true, import: 'default' })
 const shields = import.meta.glob<string>('../筛选/符号/防御属性-*.svg', { eager: true, import: 'default' })
 const armors = ['轻装甲', '重装甲', '特殊装甲', '弹力装甲']
@@ -19,7 +19,7 @@ const roster = ([
   ['格武拉','Geburah','EN0010','Boss_Portrait_EN0010_Lobby.webp',0], ['Yesod','Yesod','EN0013','Boss_Portrait_EN0013_Lobby.webp',3],
   ['油桶蟹','Drumbarka','EN0022','Boss_Portrait_EN0022_Lobby.webp',2], ['悪夢急行','Nightmare','EN0023','Boss_Portrait_EN0023_Lobby.webp',0],
 ] as [string,string,string,string,number][]).map(([name,id,file,portraitFile,armor], i) => ({
-  name, id, armor, number: String(i+1).padStart(2,'0'), image: icons[`../images/raid/icon/Icon_${file}.png`],
+  name, id, armor, number: String(i+1).padStart(2,'0'), image: icons[`../images/raid/icon-hd/Icon_${file}.png`],
   portrait: portraits[`../images/raid/portrait/${portraitFile}`],
   portraitShape: portraitFile.endsWith('.webp') ? 'square' : 'wide',
 }))
@@ -242,7 +242,7 @@ onUnmounted(() => {
         <button class="face" :aria-label="boss.name" :aria-pressed="active" @pointermove="hover($event,boss.id)"
           @pointerleave="cancelHover" @click="enter($event,boss.id)">
           <span class="badge"><img :src="shield(boss.armor)" alt="">{{armors[boss.armor]}}</span>
-          <img class="art" :class="boss.portraitShape" :src="boss.portrait" alt="" draggable="false">
+          <img class="art" :src="boss.image" alt="" draggable="false">
           <span class="caption"><small>RAID / {{boss.number}}</small><strong>{{boss.name}}</strong>{{boss.id.toUpperCase()}}</span>
           <i v-for="k in (effects==='完整' && !detail ? 9 : 0)" :key="k" :style="{left:`${k*11-5}%`,animationDelay:`-${k*1.43}s`}"></i>
         </button>
@@ -303,11 +303,8 @@ input { background:none; border:0; width:165px; min-width:0; font-size:15px; col
 .face::before,.face::after { content:''; position:absolute; inset:0 }
 .face::before { background:var(--art) center/cover; filter:blur(12px); opacity:.55 }
 .face::after { background:repeating-linear-gradient(transparent 0 3px,#14273616 3px 4px),linear-gradient(#03132799,transparent 30% 58%,#041729ed 90%); box-shadow:inset 0 0 16px #37ccff77 }
-.art { position:absolute; top:45%; left:50%; width:94%; height:auto; transform:translate(-50%,-50%); object-fit:contain; mask-image:none; filter:drop-shadow(0 0 12px color-mix(in srgb,var(--armor),transparent 45%)); transition:width .4s,top .4s }
-.art.wide { aspect-ratio:13/4 }
-.art.square { width:min(100%,280px); aspect-ratio:1 }
-.active .art.wide { width:112%; top:44% }
-.active .art.square { width:min(105%,300px); top:44% }
+.art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mask-image:linear-gradient(transparent,#000 12% 82%,transparent); transition:filter .4s }
+.active .art { mask-image:linear-gradient(transparent,#000 8% 88%,transparent) }
 .badge,.caption,.star { position:absolute; z-index:1 }
 .badge { top:6%; left:5%; font-size:12px; gap:4px; padding:4px 6px; border-radius:4px; background:var(--armor) }
 .badge img { width:16px; height:16px }
