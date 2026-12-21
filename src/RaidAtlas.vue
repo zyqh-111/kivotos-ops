@@ -13,7 +13,7 @@ const colors = ['#cf3450', '#ac7400', '#147fc5', '#904ac4']
 const roster = ([
   ['比纳','Binah','Binah','Boss_Portrait_Binah_Lobby.png',1], ['切赛德','Chesed','Chesed','Boss_Portrait_Chesed_Lobby.png',1],
   ['白&黑','ShiroKuro','Shirokuro','Boss_Portrait_Shirokuro_Lobby.png',2], ['希罗尼穆斯','Hieronymus','Hieronymus','Boss_Portrait_Hieronymus_Lobby.png',0],
-  ['回转 FX Mk.0','Kaiten','KaitenFxMk0','Boss_Portrait_KaitenFxMk0_Lobby.png',0], ['佩洛洛斯拉','Perorodzilla','PeroroZilla','Boss_Portrait_Perorozilla_Lobby.png',2],
+  ['回转 FX Mk.0','Kaiten','KaitenFxMk0','Boss_Portrait_KaitenFxMk0_Lobby.png',0], ['佩洛洛斯拉','Perorodzilla','Perorozilla','Boss_Portrait_Perorozilla_Lobby.png',2],
   ['霍德','HOD','HOD','Boss_Portrait_HOD_Lobby.png',1], ['格兹','Goz','Goz','Boss_Portrait_Goz_Lobby.png',2], ['格里高利','Gregorius','EN0005','Boss_Portrait_EN0005_Lobby.png',0],
   ['气垫船','Hovercraft','RaidHoverCraft','Boss_Portrait_RaidHoverCraft_Lobby.png',1], ['黑影','Kurokage','EN0006','Boss_Portrait_EN0006_Lobby.png',3],
   ['格武拉','Geburah','EN0010','Boss_Portrait_EN0010_Lobby.webp',0], ['Yesod','Yesod','EN0013','Boss_Portrait_EN0013_Lobby.webp',3],
