@@ -51,12 +51,12 @@ const effects = ['向前方直线范围发动攻击。','锁定前排，对目�
       <p>{{extra}}</p>
     </template>
     <template v-else-if="tab===1">
-      <label>对比难度
+      <label class="comparison">对比难度
         <select v-model="compare">
           <option v-for="(name,i) in levels" :key="name" :value="i" :disabled="level===i">{{name}}</option>
         </select>
       </label>
-      <table>
+      <table class="stat-grid">
         <thead><tr><th>属性</th><th>{{levels[level]}}</th><th>{{levels[compare]}}</th></tr></thead>
         <tbody v-for="group in ['基础属性','防御属性','战斗参数']" :key="group">
           <tr><th colspan="3">{{group}}</th></tr>
@@ -111,34 +111,43 @@ const effects = ['向前方直线范围发动攻击。','锁定前排，对目�
 </template>
 
 <style scoped>
-.intel-body { container-type:inline-size; font-size:14px; line-height:1.6; color:#d4e7f5; padding-bottom:18px }
-h4 { margin:20px 0 10px; color:white; font-size:16px; border-left:3px solid var(--accent); padding-left:9px }
+.intel-body { container-type:inline-size; font-size:14px; line-height:1.65; color:#d4e7f5; padding-bottom:18px }
+h4 { margin:24px 0 11px; color:#f4fbff; font-size:15px; border-left:3px solid var(--accent); padding:2px 0 2px 10px }
 p { margin:10px 0 }
 .features,.skills,.members { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px }
-button,a { display:flex; align-items:center; gap:6px; border:1px solid #6ad9ff42; box-shadow:none; background:#58a9db14; border-radius:5px; color:#c5f4ff; padding:8px; font:inherit }
-button:hover,a:hover,button[aria-pressed=true] { background:#1687b94a; border-color:#62dcff; color:white }
+button,a { display:flex; align-items:center; gap:6px; border:1px solid #6ad9ff42; box-shadow:none; background:#58a9db12; border-radius:6px; color:#c5f4ff; padding:8px; font:inherit; transition:background-color .2s,border-color .2s,color .2s }
+button:hover,a:hover,button[aria-pressed=true] { background:#1687b938; border-color:#62dcff; color:white }
+button:focus-visible,a:focus-visible,select:focus-visible { outline:2px solid #72e6ff; outline-offset:2px }
 svg { width:15px; height:15px }
-.skills button { flex:1; min-width:0; flex-direction:column; font-size:13px; justify-content:flex-start }
-.skills img { width:48px; height:48px }
-.phase { display:grid; grid-template-columns:55px 78px 1fr; gap:6px; padding:8px 0; border-bottom:1px solid #79ccfa26 }
-time,td:nth-child(2),dd { color:#70e2ff; font-variant-numeric:tabular-nums }
-label { display:flex; align-items:center; justify-content:space-between; margin:16px 0 }
-select { background:#112d46; color:white; padding:8px; border:1px solid #59c4e980; border-radius:4px }
-table { width:100%; border-collapse:collapse; text-align:right; font-variant-numeric:tabular-nums }
-th,td { padding:8px 5px; border-bottom:1px solid #79ccfa26 }
-th:first-child,td:first-child { text-align:left }
-tbody th { background:#43bdff14; color:#a4e3ff }
-dl { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.skills { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+.skills button { min-width:0; min-height:88px; flex-direction:column; justify-content:flex-start; text-align:center; font-size:13px; border-radius:6px; padding:10px 8px }
+.skills img { width:44px; height:44px; object-fit:contain }
+.phase { display:grid; grid-template-columns:72px 104px minmax(0,1fr); align-items:start; gap:8px; padding:10px 0; border-bottom:1px solid #79ccfa26 }
+.phase time { display:inline-flex; align-items:center; justify-content:center; min-height:27px; padding:0 6px; border:1px solid #58c6e938; border-radius:6px; background:#0b2940 }
+time,td:not(:first-child),dd { color:#70e2ff; font-variant-numeric:tabular-nums }
+.comparison { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 12px; color:#c5ddeb }
+select { background:#112d46; color:white; padding:7px 10px; border:1px solid #59c4e980; border-radius:6px; font:inherit }
+.stat-grid { width:100%; border-collapse:collapse; border:1px solid #79ccfa40; text-align:right; font-variant-numeric:tabular-nums }
+.stat-grid th,.stat-grid td { padding:9px 10px; border:1px solid #79ccfa35 }
+.stat-grid thead th { color:#c8e8f7; background:#0b2941; font-size:12px; font-weight:600 }
+.stat-grid tbody th[colspan] { color:#a9d9ed; background:#123451; text-align:left; font-size:12px }
+.stat-grid tbody td { background:#0d2438a8 }
+.stat-grid tbody tr:nth-child(odd) td { background:#102b42b8 }
+.stat-grid th:first-child,.stat-grid td:first-child { text-align:left }
+.stat-grid td:first-child { color:#d8e8f2 }
+dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 }
+dt { color:#afc8d9 }
 dd { text-align:right; margin:0 }
 a { flex-direction:column; text-decoration:none; width:calc(25% - 6px); max-width:132px; box-sizing:border-box; overflow:hidden; padding:0 0 8px; gap:2px }
 a img { width:100%; aspect-ratio:1; object-fit:cover; object-position:top }
 a span { font-size:12px }
 @container (max-width:420px) {
-  .phase { grid-template-columns:54px 1fr }
+  .phase { grid-template-columns:62px minmax(0,1fr); gap:6px }
   .phase span { grid-column:2 }
   .members a { width:calc(50% - 4px); max-width:none }
-  table { font-size:12px }
-  td,th { padding:7px 2px }
-  .skills button { padding:5px 2px }
+  .stat-grid { font-size:12px }
+  .stat-grid th,.stat-grid td { padding:7px 5px }
+  .skills button { min-height:82px; padding:7px 3px; font-size:12px }
+  .comparison { font-size:13px }
 }
 </style>
