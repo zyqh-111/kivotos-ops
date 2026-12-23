@@ -3,26 +3,47 @@ import { computed, ref, watch, onUnmounted } from 'vue'
 import { Matrix4 } from 'three'
 import RaidDetail from './RaidDetail.vue'
 import { ChevronLeft, ChevronRight, Search, Shield, Star, Swords, History, Sparkles } from 'lucide-vue-next'
+import { armorIndex, armorName, raidCombat, type RaidBossData } from './raid-data'
 
 const icons = import.meta.glob<string>('../images/raid/icon-hd/*.png', { eager: true, import: 'default' })
 const portraits = import.meta.glob<string>('../images/raid/portrait/Boss_Portrait_*_Lobby.{png,webp}', { eager: true, import: 'default' })
 const shields = import.meta.glob<string>('../筛选/符号/防御属性-*.svg', { eager: true, import: 'default' })
-const armors = ['轻装甲', '重装甲', '特殊装甲', '弹力装甲']
-const colors = ['#cf3450', '#ac7400', '#147fc5', '#904ac4']
-// Preview roster only. Keep the portrait source independent of combat data.
+const armorPalette: Record<string, string> = {
+  LightArmor: '#cf3450', HeavyArmor: '#ac7400', Unarmed: '#147fc5',
+  ElasticArmor: '#904ac4', CompositeArmor: '#198b79',
+}
+const armorTypes = ['LightArmor', 'HeavyArmor', 'Unarmed', 'ElasticArmor', 'CompositeArmor']
+const armors = armorTypes.map(armorName)
+const colors = armorTypes.map(type => armorPalette[type] ?? '#506783')
+const raidByName = new Map(raidCombat.bosses.map(raid => [raid.devName, raid]))
 const roster = ([
-  ['比纳','Binah','Binah','Boss_Portrait_Binah_Lobby.png',1], ['切赛德','Chesed','Chesed','Boss_Portrait_Chesed_Lobby.png',1],
-  ['白&黑','ShiroKuro','Shirokuro','Boss_Portrait_Shirokuro_Lobby.png',2], ['希罗尼穆斯','Hieronymus','Hieronymus','Boss_Portrait_Hieronymus_Lobby.png',0],
-  ['回转 FX Mk.0','Kaiten','KaitenFxMk0','Boss_Portrait_KaitenFxMk0_Lobby.png',0], ['佩洛洛斯拉','Perorodzilla','Perorozilla','Boss_Portrait_Perorozilla_Lobby.png',2],
-  ['霍德','HOD','HOD','Boss_Portrait_HOD_Lobby.png',1], ['格兹','Goz','Goz','Boss_Portrait_Goz_Lobby.png',2], ['格里高利','Gregorius','EN0005','Boss_Portrait_EN0005_Lobby.png',0],
-  ['气垫船','Hovercraft','RaidHoverCraft','Boss_Portrait_RaidHoverCraft_Lobby.png',1], ['黑影','Kurokage','EN0006','Boss_Portrait_EN0006_Lobby.png',3],
-  ['格武拉','Geburah','EN0010','Boss_Portrait_EN0010_Lobby.webp',0], ['Yesod','Yesod','EN0013','Boss_Portrait_EN0013_Lobby.webp',3],
-  ['油桶蟹','Drumbarka','EN0022','Boss_Portrait_EN0022_Lobby.webp',2], ['悪夢急行','Nightmare','EN0023','Boss_Portrait_EN0023_Lobby.webp',0],
-] as [string,string,string,string,number][]).map(([name,id,file,portraitFile,armor], i) => ({
-  name, id, armor, number: String(i+1).padStart(2,'0'), image: icons[`../images/raid/icon-hd/Icon_${file}.png`],
-  portrait: portraits[`../images/raid/portrait/${portraitFile}`],
-  portraitShape: portraitFile.endsWith('.webp') ? 'square' : 'wide',
-}))
+  ['Binah','Binah','Boss_Portrait_Binah_Lobby.png','Binah'],
+  ['Chesed','Chesed','Boss_Portrait_Chesed_Lobby.png','Chesed'],
+  ['ShiroKuro','Shirokuro','Boss_Portrait_Shirokuro_Lobby.png','Shirokuro'],
+  ['Hieronymus','Hieronymus','Boss_Portrait_Hieronymus_Lobby.png','Hieronymus'],
+  ['Kaiten','KaitenFxMk0','Boss_Portrait_KaitenFxMk0_Lobby.png','KaitenFxMk0'],
+  ['Perorodzilla','Perorozilla','Boss_Portrait_Perorozilla_Lobby.png','Perorozilla'],
+  ['HOD','HOD','Boss_Portrait_HOD_Lobby.png','HOD'],
+  ['Goz','Goz','Boss_Portrait_Goz_Lobby.png','Goz'],
+  ['Gregorius','EN0005','Boss_Portrait_EN0005_Lobby.png','EN0005'],
+  ['Hovercraft','RaidHoverCraft','Boss_Portrait_RaidHoverCraft_Lobby.png','RaidHoverCraft'],
+  ['Kurokage','EN0006','Boss_Portrait_EN0006_Lobby.png','EN0006'],
+  ['Geburah','EN0010','Boss_Portrait_EN0010_Lobby.webp','EN0010'],
+  ['Yesod','EN0013','Boss_Portrait_EN0013_Lobby.webp','EN0013'],
+  ['Drumbarka','EN0022','Boss_Portrait_EN0022_Lobby.webp','EN0022'],
+  ['Nightmare','EN0023','Boss_Portrait_EN0023_Lobby.webp','EN0023'],
+] as [string,string,string,string][]).map(([id,file,portraitFile,dataId], i) => {
+  const data: RaidBossData | undefined = raidByName.get(dataId)
+  if (!data) throw new Error(`Missing raid data for ${dataId}`)
+  const armor = armorIndex(data.armorType)
+  if (armor < 0) throw new Error(`Unsupported armor type ${data.armorType}`)
+  return {
+    id, dataId, data, name: data.name, armor, number: String(i+1).padStart(2,'0'),
+    image: icons[`../images/raid/icon-hd/Icon_${file}.png`],
+    portrait: portraits[`../images/raid/portrait/${portraitFile}`],
+    portraitShape: portraitFile.endsWith('.webp') ? 'square' : 'wide',
+  }
+})
 const shield = (i: number) => shields[`../筛选/符号/防御属性-${armors[i]}.svg`]
 const query = ref(sessionStorage.getItem('raid-query') || '')
 const open = ref(false)

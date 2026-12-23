@@ -2,26 +2,23 @@
 import { computed, ref, watch, onUnmounted } from 'vue'
 import RaidIntel from './RaidIntel.vue'
 import { ArrowLeft, ChevronUp, ChevronDown, Star, Crosshair, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
+import { attackName, raidCombat, type RaidBossData } from './raid-data'
 
-type Boss = { name:string, id:string, number:string, image:string, portrait:string, portraitShape:string }
+type Boss = {
+  name:string, id:string, number:string, image:string, portrait:string, portraitShape:string,
+  armor:number, dataId:string, data:RaidBossData
+}
 const props = defineProps<{
   boss:Boss, sequence:Boss[], armor:string, shield:string, color:string, starred:boolean,
   route:string, effects:string
 }>()
 defineEmits<{ favorite:[] }>()
 const attacks = import.meta.glob<string>('../筛选/符号/攻击属性-*.svg', { eager:true, import:'default' })
-// Preview settings keyed by the atlas IDs, pending the server-specific data source.
-const profiles: Record<string,[string,string[],string]> = {
-  Binah:['贯穿',['野外','街区'],'#ffac55'], Chesed:['爆发',['室内','野外'],'#59ebff'],
-  ShiroKuro:['贯穿',['街区','室内'],'#e2baff'], Hieronymus:['爆发',['室内','街区'],'#ff857c'],
-  Kaiten:['贯穿',['野外','街区'],'#ff6554'], Perorodzilla:['神秘',['室内','野外'],'#8acfff'],
-  HOD:['神秘',['街区','室内'],'#ffd877'], Goz:['爆发',['室内','野外'],'#ff95cd'],
-  Gregorius:['神秘',['室内'],'#ffc38c'], Hovercraft:['贯穿',['野外'],'#65dfff'],
-  Kurokage:['神秘',['街区'],'#c499ff'], Geburah:['神秘',['野外'],'#acecff'],
-  Yesod:['爆发',['街区'],'#98ffdc'], Drumbarka:['贯穿',['街区'],'#ff9568'],
-  Nightmare:['爆发',['室内','街区'],'#ff6587'],
-}
 const levels = ['NORMAL','HARD','VERY HARD','HARDCORE','EXTREME','INSANE','TORMENT','LUNATIC']
+const terrains: Record<string,string> = { Outdoor:'野外', Street:'街区', Indoor:'室内' }
+const attackColors: Record<string,string> = {
+  普通:'#506783', 爆发:'#cf3450', 贯穿:'#ac7400', 神秘:'#147fc5', 振动:'#904ac4', 分解:'#198b79',
+}
 const tabs = ['综合概览','属性数据','技能详情','特殊机制','推荐学生','推荐阵容']
 function readState() {
   const params = new URLSearchParams(props.route.split('?')[1] || '')
@@ -34,20 +31,32 @@ function readState() {
 }
 const initial = readState()
 const tab = ref(initial.tab)
-const skill = ref(initial.skill)
+const skill = ref(Math.min(initial.skill, Math.max(0, (props.boss.data.difficulties[initial.level]?.skillIds.length ?? 1)-1)))
 function inspectSkill(i:number) {
   skill.value = i
   tab.value = 2
 }
 const folded = ref(false)
-const level = ref(initial.level)
-const terrain = ref(initial.terrain)
-const profile = computed(() => profiles[props.boss.id])
-const attack = computed(() => level.value < 5 ? '普通' : profile.value[0])
+const level = ref(Math.min(initial.level, props.boss.data.maxDifficulty))
+const terrain = ref(Math.min(initial.terrain, Math.max(0, props.boss.data.terrains.length-1)))
+const attackType = computed(() => level.value < 5 ? props.boss.data.bulletType : props.boss.data.bulletTypeInsane)
+const attack = computed(() => attackName(attackType.value))
+const terrainName = computed(() => terrains[props.boss.data.terrains[terrain.value]] ?? props.boss.data.terrains[terrain.value] ?? '未提供')
 const index = computed(() => props.sequence.indexOf(props.boss))
 watch(() => props.boss.id, () => {
-  terrain.value = 0
-  level.value = Math.min(level.value, props.boss.id === 'Chesed' ? 6 : 7)
+  terrain.value = Math.min(terrain.value, Math.max(0, props.boss.data.terrains.length-1))
+  level.value = Math.min(level.value, props.boss.data.maxDifficulty)
+})
+watch(() => props.route, () => {
+  const next = readState()
+  tab.value = next.tab
+  level.value = Math.min(next.level, props.boss.data.maxDifficulty)
+  terrain.value = Math.min(next.terrain, Math.max(0, props.boss.data.terrains.length-1))
+  skill.value = Math.min(next.skill, Math.max(0, props.boss.data.difficulties[level.value]?.skillIds.length - 1))
+})
+watch([level, () => props.boss.id], () => {
+  const skillCount = props.boss.data.difficulties[level.value]?.skillIds.length ?? 0
+  skill.value = Math.min(skill.value, Math.max(0, skillCount-1))
 })
 watch([tab,skill,level,terrain], () => {
   const params = new URLSearchParams(props.route.split('?')[1] || '')
@@ -83,7 +92,7 @@ onUnmounted(() => window.removeEventListener('keydown',keyboard))
 </script>
 
 <template>
-  <section class="dossier" :class="{folded}" :style="{'--accent':profile[2],'--scene':`url('${boss.image}')`}">
+  <section class="dossier" :class="{folded}" :style="{'--accent':color,'--scene':`url('${boss.image}')`}">
     <div class="bar">
       <button @click="back" title="返回总力战"><ArrowLeft/><span>总力战</span></button>
       <div class="switch">
@@ -110,11 +119,11 @@ onUnmounted(() => window.removeEventListener('keydown',keyboard))
           </div>
         </div>
         <div class="settings">
-          <div><small>攻击属性</small><b :style="{background:({爆发:'#cf3450',贯穿:'#ac7400',神秘:'#147fc5'} as Record<string,string>)[attack] || '#506783'}">
+          <div><small>攻击属性</small><b :style="{background:attackColors[attack] || '#506783'}">
             <Crosshair v-if="attack==='普通'"/><img v-else :src="attacks[`../筛选/符号/攻击属性-${attack}.svg`]" alt="">{{attack}}</b></div>
           <div><small>防御属性</small><b :style="{background:color}"><img :src="shield" alt="">{{armor}}</b></div>
-          <label>难度<select v-model="level"><option v-for="(name,i) in levels.slice(0,boss.id==='Chesed'?7:8)" :key="name" :value="i">{{name}}</option></select></label>
-          <label>地形<select v-model="terrain"><option v-for="(name,i) in profile[1]" :key="name" :value="i">{{name}}</option></select></label>
+          <label>难度<select v-model="level"><option v-for="(name,i) in levels.slice(0,boss.data.maxDifficulty+1)" :key="name" :value="i">{{name}}</option></select></label>
+          <label>地形<select v-model="terrain"><option v-for="(name,i) in boss.data.terrains" :key="name" :value="i">{{terrains[name] || name}}</option></select></label>
         </div>
       </div>
       <div class="intel">
@@ -123,11 +132,11 @@ onUnmounted(() => window.removeEventListener('keydown',keyboard))
           <button v-for="(name,i) in tabs" :key="name" :aria-pressed="tab===i" @click="tab=i">{{name}}</button>
         </div>
         <div class="readout" :key="boss.id+tab+level+terrain">
-          <small>RAID {{boss.number}} &nbsp; / &nbsp; {{boss.id.toUpperCase()}}　·　示例数据</small>
+          <small>RAID {{boss.number}} &nbsp; / &nbsp; {{boss.id.toUpperCase()}}　·　{{raidCombat.source}}　·　{{raidCombat.sourceBuildAt.slice(0,10)}}</small>
           <h3>{{tabs[tab]}}</h3>
-          <div class="summary">{{boss.name}}　 /　{{levels[level]}}　 /　{{profile[1][terrain]}}</div>
-          <RaidIntel :boss="boss.id" :armor="armor" :attack="attack" :level="level" :tab="tab"
-            :levels="levels.slice(0,boss.id==='Chesed'?7:8)" :skill="skill"
+          <div class="summary">{{boss.name}}　 /　{{levels[level]}}　 /　{{terrainName}}</div>
+          <RaidIntel :raid="boss.data" :armor="armor" :attack="attack" :level="level" :tab="tab"
+            :levels="levels.slice(0,boss.data.maxDifficulty+1)" :skill="skill"
             @inspect="inspectSkill" @navigate="tab=$event"/>
         </div>
       </div>

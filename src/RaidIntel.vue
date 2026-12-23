@@ -1,54 +1,92 @@
 <script setup lang="ts">
-import { computed,ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ChevronRight } from 'lucide-vue-next'
-import { encounters, skillIcon, lineup } from './raid-preview'
+import { lineup } from './raid-preview'
+import { raidSkills, skillDescription, type RaidBossData, type RaidUnitData } from './raid-data'
 
 const props = defineProps<{
-  boss:string, armor:string, attack:string, level:number, levels:string[], tab:number, skill:number
+  raid:RaidBossData, armor:string, attack:string, level:number, levels:string[], tab:number, skill:number
 }>()
 defineEmits<{inspect:[i:number],navigate:[tab:number]}>()
-const [prefix,first,second,third,trait,tactic] = encounters[props.boss]
-const skills = [first,second,third]
-const compare = ref(props.level ? props.level-1 : 1)
+const skillImages = import.meta.glob<string>('../images/skill/raid/*.webp', { eager:true, import:'default' })
+const skills = computed(() => (props.raid.difficulties[props.level]?.skillIds ?? [])
+  .map(id => ({ id, ...raidSkills[id] }))
+  .filter(skill => skill.name))
+const selectedSkill = computed(() => skills.value[props.skill] ?? skills.value[0])
+const skillImage = (icon: string) => skillImages[`../images/skill/raid/${icon}.webp`]
+const skillTypeNames: Record<string,string> = {
+  Ex:'EX技能', Normal:'普通技能', Public:'公开技能', Passive:'被动技能', ExtraPassive:'额外被动',
+}
+const compare = ref(props.level ? props.level-1 : Math.min(1, props.levels.length-1))
+watch(() => [props.raid.devName,props.level,props.levels.length], () => {
+  compare.value = props.level ? props.level-1 : Math.min(1,props.levels.length-1)
+})
 const safe = ref(false)
 const team = computed(()=>lineup(props.armor,safe.value))
-const phases = [
-  ['03:00','开场','确认站位，积攒技能费用。'],
-  ['02:20','第一阶段',tactic],
-  ['01:15','第二阶段','预留治疗，等增益覆盖主力后集中输出。'],
-]
-const extra = props.level >= 5 ? `攻击转为${props.attack}，第二阶段追加一次范围攻击。` : '普通攻击属性，第二阶段不追加范围攻击。'
-const stats = [
-  ['基础属性','生命值', [80000,250000,600000,1200000,6000000,18000000,25000000,40000000]],
-  ['基础属性','攻击力',[350,550,820,1300,2400,3900,5300,6800]],
-  ['防御属性','防御力',[400,700,950,1200,2200,3500,5000,7000]],
-  ['防御属性','暴击抵抗',[20,40,60,80,100,120,140,160]],
-  ['战斗参数','命中值',[300,350,400,450,500,550,600,650]],
-  ['战斗参数','闪避值',[30,40,50,60,70,80,90,100]],
+const statFields = [
+  { key:'maxHp', label:'生命值' },
+  { key:'attackPower', label:'攻击力' },
+  { key:'defensePower', label:'防御力' },
+  { key:'accuracy', label:'命中值' },
+  { key:'dodge', label:'闪避值' },
+  { key:'critical', label:'暴击值' },
+  { key:'criticalResist', label:'暴击抵抗' },
+  { key:'groggyGauge', label:'虚弱计量槽' },
 ] as const
-const effects = ['向前方直线范围发动攻击。','锁定前排，对目标周围造成范围伤害。','蓄力后攻击全队，施放前可提前治疗。']
+const currentUnits = computed(() => props.raid.difficulties[props.level]?.units ?? [])
+const comparisonUnits = computed(() => props.raid.difficulties[compare.value]?.units ?? [])
+const unitPairs = computed(() => Array.from(
+  { length:Math.max(currentUnits.value.length,comparisonUnits.value.length) },
+  (_,index) => ({ current:currentUnits.value[index], comparison:comparisonUnits.value[index] }),
+))
+const phaseRows = computed(() => currentUnits.value.flatMap(unit =>
+  unit.phases.map(phase => ({ unit, phase })),
+))
+const battleDuration = computed(() => props.raid.battleDuration[props.level])
+function formatValue(value: number | undefined) {
+  return value === undefined ? '—' : value.toLocaleString('zh-CN')
+}
+function unitValue(unit: RaidUnitData | undefined, key: string) {
+  return (unit as unknown as Record<string,number | undefined> | undefined)?.[key]
+}
+function phaseDescription(phase: RaidUnitData['phases'][number]) {
+  if (phase.Trigger === 'HPUnder') return `生命值低于 ${formatValue(phase.Argument)} 时`
+  return `${phase.Trigger} · ${formatValue(phase.Argument)}`
+}
 </script>
 
 <template>
   <div class="intel-body">
     <template v-if="tab===0">
       <div class="features">
-        <button @click="$emit('navigate',3)">{{trait}}<ChevronRight/></button>
+        <button @click="$emit('navigate',3)">阶段条件 · {{phaseRows.length}}<ChevronRight/></button>
         <button @click="$emit('navigate',1)">{{armor}} · {{attack}}攻击<ChevronRight/></button>
       </div>
-      <p>{{tactic}}</p>
+      <div class="overview-stats">
+        <div><small>Boss单位</small><b>{{currentUnits.length}}</b></div>
+        <div><small>技能</small><b>{{skills.length}}</b></div>
+        <div><small>战斗时限</small><b>{{battleDuration ? `${battleDuration} 秒` : '—'}}</b></div>
+      </div>
+      <h4>Boss 单位属性</h4>
+      <div v-for="unit in currentUnits" :key="unit.id" class="unit-summary">
+        <b>{{unit.name}}</b>
+        <dl>
+          <dt>生命值</dt><dd>{{formatValue(unit.maxHp)}}</dd>
+          <dt>攻击力</dt><dd>{{formatValue(unit.attackPower)}}</dd>
+          <dt>防御力</dt><dd>{{formatValue(unit.defensePower)}}</dd>
+        </dl>
+      </div>
       <h4>技能一览</h4>
       <div class="skills">
-        <button v-for="(name,i) in skills" :key="name" @click="$emit('inspect',i)">
-          <img :src="skillIcon(prefix,i)" alt="">{{name}}
+        <button v-for="(item,i) in skills" :key="item.id" @click="$emit('inspect',i)">
+          <img :src="skillImage(item.icon)" alt="">{{item.name}}
         </button>
       </div>
-      <h4>阶段与关键时间</h4>
-      <div v-for="[time,phase,text] in phases" :key="time" class="phase">
-        <time>{{time}}</time><b>{{phase}}</b><span>{{text}}</span>
+      <h4>血量阶段触发</h4>
+      <div v-if="phaseRows.length" v-for="{unit,phase} in phaseRows" :key="`${unit.id}-${phase.Phase}`" class="phase">
+        <time>阶段 {{phase.Phase}}</time><b>{{unit.name}}</b><span>{{phaseDescription(phase)}}</span>
       </div>
-      <h4>难度变化与注意事项</h4>
-      <p>{{extra}}</p>
+      <p v-else>当前难度数据未记录自动阶段切换条件。</p>
     </template>
     <template v-else-if="tab===1">
       <label class="comparison">对比难度
@@ -57,38 +95,44 @@ const effects = ['向前方直线范围发动攻击。','锁定前排，对目�
         </select>
       </label>
       <table class="stat-grid">
-        <thead><tr><th>属性</th><th>{{levels[level]}}</th><th>{{levels[compare]}}</th></tr></thead>
-        <tbody v-for="group in ['基础属性','防御属性','战斗参数']" :key="group">
-          <tr><th colspan="3">{{group}}</th></tr>
-          <tr v-for="[,name,values] in stats.filter(row=>row[0]===group)" :key="name">
-            <td>{{name}}</td><td>{{values[level].toLocaleString()}}</td><td>{{values[compare].toLocaleString()}}</td>
+        <thead><tr><th>Boss单位 / 属性</th><th>{{levels[level]}}</th><th>{{levels[compare]}}</th></tr></thead>
+        <tbody v-for="(pair,index) in unitPairs" :key="pair.current?.id ?? pair.comparison?.id ?? index">
+          <tr><th colspan="3">{{pair.current?.name ?? pair.comparison?.name ?? `Boss ${index+1}`}}</th></tr>
+          <tr v-for="field in statFields" :key="field.key">
+            <td>{{field.label}}</td>
+            <td>{{formatValue(unitValue(pair.current,field.key))}}</td>
+            <td>{{formatValue(unitValue(pair.comparison,field.key))}}</td>
           </tr>
         </tbody>
       </table>
     </template>
     <template v-else-if="tab===2">
       <div class="skills">
-        <button v-for="(name,i) in skills" :key="name" :aria-pressed="skill===i" @click="$emit('inspect',i)">
-          <img :src="skillIcon(prefix,i)" alt="">{{name}}
+        <button v-for="(item,i) in skills" :key="item.id" :aria-pressed="skill===i" @click="$emit('inspect',i)">
+          <img :src="skillImage(item.icon)" alt="">{{item.name}}
         </button>
       </div>
-      <h4>{{skills[skill]}}</h4>
-      <p>{{effects[skill]}}</p>
-      <dl>
-        <dt>伤害倍率</dt><dd>攻击力的 {{80+level*8+skill*25}}%</dd>
-        <dt>攻击属性</dt><dd>{{attack}}</dd>
-        <dt>施放间隔</dt><dd>{{[20,35,60][skill]}} 秒</dd>
-      </dl>
+      <template v-if="selectedSkill">
+        <h4>{{selectedSkill.name}}</h4>
+        <p class="skill-description">{{skillDescription(selectedSkill.description)}}</p>
+        <dl class="skill-meta">
+          <dt>技能类型</dt><dd>{{skillTypeNames[selectedSkill.type] ?? selectedSkill.type}}</dd>
+          <template v-if="selectedSkill.cost !== null"><dt>虚弱量</dt><dd>{{selectedSkill.cost}}</dd></template>
+        </dl>
+      </template>
+      <p v-else>当前难度没有可显示的技能数据。</p>
     </template>
     <template v-else-if="tab===3">
-      <h4>{{trait}}</h4><p>{{tactic}}</p>
-      <h4>阶段变化</h4>
-      <div v-for="[time,phase,text] in phases.slice(1)" :key="time" class="phase">
-        <time>{{time}}</time><b>{{phase}}</b><span>{{text}}</span>
+      <h4>血量阶段触发</h4>
+      <div v-if="phaseRows.length" v-for="{unit,phase} in phaseRows" :key="`${unit.id}-${phase.Phase}`" class="phase">
+        <time>阶段 {{phase.Phase}}</time><b>{{unit.name}}</b><span>{{phaseDescription(phase)}}</span>
       </div>
-      <h4>特殊状态 · 易伤</h4>
-      <p>第二阶段开始后持续 10 秒，目标受到的伤害提高 {{20+level*2}}%。</p>
-      <p>{{extra}}</p>
+      <p v-else>当前难度数据未记录自动阶段切换条件。</p>
+      <h4>本难度技能</h4>
+      <div v-for="item in skills" :key="item.id" class="skill-brief">
+        <b>{{item.name}}</b>
+        <p class="skill-description">{{skillDescription(item.description)}}</p>
+      </div>
     </template>
     <template v-else>
       <div v-if="tab===5" class="features">
@@ -119,9 +163,20 @@ button,a { display:flex; align-items:center; gap:6px; border:1px solid #6ad9ff42
 button:hover,a:hover,button[aria-pressed=true] { background:#1687b938; border-color:#62dcff; color:white }
 button:focus-visible,a:focus-visible,select:focus-visible { outline:2px solid #72e6ff; outline-offset:2px }
 svg { width:15px; height:15px }
+.overview-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0 4px }
+.overview-stats div { display:grid; gap:4px; min-width:0; padding:10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294080 }
+.overview-stats small { color:#a9c8db; font-size:12px }
+.overview-stats b { color:#effaff; font-size:15px; overflow-wrap:anywhere }
+.unit-summary { padding:10px 12px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
+.unit-summary + .unit-summary { margin-top:8px }
+.unit-summary > b { color:#effaff }
 .skills { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
 .skills button { min-width:0; min-height:88px; flex-direction:column; justify-content:flex-start; text-align:center; font-size:13px; border-radius:6px; padding:10px 8px }
 .skills img { width:44px; height:44px; object-fit:contain }
+.skill-description { white-space:pre-line; overflow-wrap:anywhere }
+.skill-meta { grid-template-columns:1fr auto }
+.skill-brief { padding:10px 0; border-bottom:1px solid #79ccfa26 }
+.skill-brief > b { color:#f4fbff }
 .phase { display:grid; grid-template-columns:72px 104px minmax(0,1fr); align-items:start; gap:8px; padding:10px 0; border-bottom:1px solid #79ccfa26 }
 .phase time { display:inline-flex; align-items:center; justify-content:center; min-height:27px; padding:0 6px; border:1px solid #58c6e938; border-radius:6px; background:#0b2940 }
 time,td:not(:first-child),dd { color:#70e2ff; font-variant-numeric:tabular-nums }
@@ -135,7 +190,7 @@ select { background:#112d46; color:white; padding:7px 10px; border:1px solid #59
 .stat-grid tbody tr:nth-child(odd) td { background:#102b42b8 }
 .stat-grid th:first-child,.stat-grid td:first-child { text-align:left }
 .stat-grid td:first-child { color:#d8e8f2 }
-dl { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 }
+dl { display:grid; grid-template-columns:1fr auto; gap:8px 12px; margin:16px 0 }
 dt { color:#afc8d9 }
 dd { text-align:right; margin:0 }
 a { flex-direction:column; text-decoration:none; width:calc(25% - 6px); max-width:132px; box-sizing:border-box; overflow:hidden; padding:0 0 8px; gap:2px }
@@ -149,5 +204,8 @@ a span { font-size:12px }
   .stat-grid th,.stat-grid td { padding:7px 5px }
   .skills button { min-height:82px; padding:7px 3px; font-size:12px }
   .comparison { font-size:13px }
+  .overview-stats { gap:5px }
+  .overview-stats div { padding:8px 6px }
+  .overview-stats b { font-size:13px }
 }
 </style>
