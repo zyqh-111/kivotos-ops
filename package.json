@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build"
+    "build": "vue-tsc --noEmit && vite build",
+    "update:raid-data": "node scripts/update-raid-data.mjs"
   },
   "dependencies": {
     "lucide-vue-next": "^0.468.0",
