@@ -146,6 +146,7 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
         <span>{{recommendationMeta?.rankRange ?? '排名范围未提供'}}</span>
         <span>样本 {{recommendationMeta?.sampleSize?.toLocaleString('zh-CN') ?? '—'}}</span>
         <span>{{(recommendationMeta?.sourceIds ?? []).map(recommendationSourceLabel).join('、') || '来源未提供'}}</span>
+        <a class="recommendation-source" href="https://arona.icu/raidRank" target="_blank" rel="noreferrer">数据来源：arona.icu 总力战档线</a>
       </div>
       <template v-if="recommendation && tab===4">
         <h4>推荐学生</h4>
@@ -176,6 +177,7 @@ h4 { margin:24px 0 11px; color:#f4fbff; font-size:15px; border-left:3px solid va
 p { margin:10px 0 }
 .features,.skills,.members { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px }
 .recommendation-meta { display:flex; flex-wrap:wrap; gap:6px 12px; margin:14px 0; color:#a9c8db; font-size:12px }
+.recommendation-source { display:inline; width:auto; max-width:none; padding:0; border:0; background:none; color:#70e2ff; text-decoration:underline }
 .recommendation-list { display:grid; gap:6px }
 .recommendation-list div { display:grid; grid-template-columns:28px minmax(0,1fr); gap:8px; padding:8px 10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
 .recommendation-list b { color:#70e2ff }

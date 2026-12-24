@@ -119,7 +119,7 @@ async function fetchAronaFormation({ server, season }) {
   if (!aronaToken) return { status: 'skipped', reason: '未提供 ARONA_TOKEN' }
   const url = `https://api.arona.icu/raid/role/team_formation/${server}?s=${encodeURIComponent(season)}&n=${targetRank}&v=10`
   const response = await fetch(url, {
-    headers: { Authorization: `ba-token ${aronaToken}` },
+    headers: { authorization: aronaToken, 'ba-language': 'zh' },
   })
   if (!response.ok) return { status: 'failed', reason: `HTTP ${response.status}` }
   const payload = await response.json()
