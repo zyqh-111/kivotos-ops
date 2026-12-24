@@ -91,6 +91,7 @@ async function buildStudentRecommendations() {
       sourceId: 'raidrank-csv',
     }))
     .sort((a, b) => b.usageRate - a.usageRate || b.appearances - a.appearances)
+    .slice(0, existing.policy.studentBuckets.core + existing.policy.studentBuckets.common + existing.policy.studentBuckets.special)
 
   return {
     id: `${region}:${season}:${raidDevName}`,

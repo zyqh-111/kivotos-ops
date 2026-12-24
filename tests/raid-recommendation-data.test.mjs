@@ -9,7 +9,7 @@ const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'raid-recommenda
 
 test('recommendation snapshot exposes the agreed policy', () => {
   assert.equal(data.schemaVersion, 1)
-  assert.equal(data.policy.defaultRegion, 'cn')
+  assert.equal(data.policy.defaultRegion, 'jp')
   assert.equal(data.policy.targetRank, 20000)
   assert.equal(data.policy.mergeStrategy, 'sample_weighted_same_region')
   assert.equal(data.policy.maxLookbackSeasons, 3)
@@ -27,8 +27,9 @@ test('recommendation sources never expose runtime credentials', () => {
   assert.ok(data.sources.some(source => source.id === 'raidrank-csv'))
 })
 
-test('empty recommendation snapshot is explicit rather than demo data', () => {
-  assert.equal(data.status, 'unavailable')
-  assert.deepEqual(data.seasons, [])
-  assert.deepEqual(data.recommendations, [])
+test('recommendation snapshot contains generated RaidRank records', () => {
+  assert.equal(data.status, 'ready')
+  assert.ok(data.seasons.length > 0)
+  assert.ok(data.recommendations.length > 0)
+  assert.ok(data.recommendations[0].students.length > 0)
 })

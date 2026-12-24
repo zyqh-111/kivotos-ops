@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T07:25:58.121Z",
-  "status": "unavailable",
+  "generatedAt": "2026-12-24T07:35:11.869Z",
+  "status": "ready",
   "fallback": {
     "used": false,
     "generatedAt": null,
-    "reason": "榜单来源尚未生成可验证的静态快照"
+    "reason": null
   },
   "policy": {
-    "defaultRegion": "cn",
+    "defaultRegion": "jp",
     "regions": [
       {
         "id": "cn",
@@ -89,6 +89,260 @@
       "note": "日服赛季队伍明细；生成时需显式指定赛季与 Boss"
     }
   ],
-  "seasons": [],
-  "recommendations": []
+  "seasons": [
+    {
+      "id": "jp:S60:Goz",
+      "raidDevName": "Goz",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 20000,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "raidDevName": "Goz",
+      "region": "jp",
+      "season": "S60",
+      "students": [
+        {
+          "studentId": 87,
+          "appearances": 23568,
+          "assists": 0,
+          "usageRate": 1.1784,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 1,
+          "appearances": 20649,
+          "assists": 0,
+          "usageRate": 1.03245,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 15412,
+          "assists": 0,
+          "usageRate": 0.7706,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 5,
+          "appearances": 3623,
+          "assists": 0,
+          "usageRate": 0.18115,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10020,
+          "appearances": 2651,
+          "assists": 0,
+          "usageRate": 0.13255,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10050,
+          "appearances": 967,
+          "assists": 0,
+          "usageRate": 0.04835,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 4,
+          "appearances": 902,
+          "assists": 4,
+          "usageRate": 0.0451,
+          "assistRate": 0.0002,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 3,
+          "appearances": 895,
+          "assists": 0,
+          "usageRate": 0.04475,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 85,
+          "appearances": 445,
+          "assists": 0,
+          "usageRate": 0.02225,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10017,
+          "appearances": 272,
+          "assists": 0,
+          "usageRate": 0.0136,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10011,
+          "appearances": 160,
+          "assists": 0,
+          "usageRate": 0.008,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 26003,
+          "appearances": 108,
+          "assists": 0,
+          "usageRate": 0.0054,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20022,
+          "appearances": 93,
+          "assists": 0,
+          "usageRate": 0.00465,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20010,
+          "appearances": 71,
+          "assists": 0,
+          "usageRate": 0.00355,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10078,
+          "appearances": 59,
+          "assists": 0,
+          "usageRate": 0.00295,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 13001,
+          "appearances": 58,
+          "assists": 0,
+          "usageRate": 0.0029,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 13013,
+          "appearances": 52,
+          "assists": 0,
+          "usageRate": 0.0026,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 80,
+          "appearances": 52,
+          "assists": 0,
+          "usageRate": 0.0026,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10032,
+          "appearances": 48,
+          "assists": 0,
+          "usageRate": 0.0024,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 41,
+          "assists": 0,
+          "usageRate": 0.00205,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10006,
+          "appearances": 40,
+          "assists": 0,
+          "usageRate": 0.002,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 86,
+          "appearances": 39,
+          "assists": 0,
+          "usageRate": 0.00195,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20016,
+          "appearances": 31,
+          "assists": 0,
+          "usageRate": 0.00155,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10077,
+          "appearances": 30,
+          "assists": 0,
+          "usageRate": 0.0015,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 23007,
+          "appearances": 28,
+          "assists": 0,
+          "usageRate": 0.0014,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20025,
+          "appearances": 26,
+          "assists": 0,
+          "usageRate": 0.0013,
+          "assistRate": 0,
+          "sampleSize": 20000,
+          "sourceId": "raidrank-csv"
+        }
+      ]
+    }
+  ]
 }

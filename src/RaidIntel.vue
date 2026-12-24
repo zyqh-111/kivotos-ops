@@ -24,7 +24,7 @@ watch(() => [props.raid.devName,props.level,props.levels.length], () => {
 const recommendation = computed(() => raidRecommendations.recommendations
   .find((item) => (item as { raidDevName?: string }).raidDevName === props.raid.devName
     && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion) as
-  { region:string; season:string; students?:unknown[]; lineups?:unknown[] } | undefined)
+  { region:string; season:string; students?:{ studentId:number; usageRate:number; appearances:number }[]; lineups?:unknown[] } | undefined)
 const recommendationMeta = computed(() => raidRecommendations.seasons.find(item =>
   (item as { raidDevName?: string }).raidDevName === props.raid.devName
   && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion,
@@ -150,8 +150,9 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
       <template v-if="recommendation && tab===4">
         <h4>推荐学生</h4>
         <div class="recommendation-list">
-          <div v-for="(student,index) in recommendation.students ?? []" :key="`${student}-${index}`">
-            <b>{{index + 1}}</b><span>{{String(student)}}</span>
+          <div v-for="(student,index) in recommendation.students ?? []" :key="`${student.studentId}-${index}`">
+            <b>{{index + 1}}</b>
+            <span>学生 {{student.studentId}} · 使用率 {{(student.usageRate * 100).toFixed(2)}}% · 出场 {{student.appearances.toLocaleString('zh-CN')}} 次</span>
           </div>
         </div>
       </template>
