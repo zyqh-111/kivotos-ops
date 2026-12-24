@@ -24,7 +24,7 @@ watch(() => [props.raid.devName,props.level,props.levels.length], () => {
 const recommendation = computed(() => raidRecommendations.recommendations
   .find((item) => (item as { raidDevName?: string }).raidDevName === props.raid.devName
     && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion) as
-  { region:string; season:string; students?:{ studentId:number; usageRate:number; appearances:number }[]; lineups?:unknown[] } | undefined)
+  { region:string; season:string; students?:{ studentId:number; usageRate:number; appearances:number }[]; lineups?:{ rank:number; members:{studentId:number; assist:boolean}[] }[] } | undefined)
 const recommendationMeta = computed(() => raidRecommendations.seasons.find(item =>
   (item as { raidDevName?: string }).raidDevName === props.raid.devName
   && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion,
@@ -158,7 +158,12 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
       </template>
       <template v-else-if="recommendation && tab===5">
         <h4>推荐阵容</h4>
-        <p>阵容数据已接入快照，详细分队将在对应赛季阵容记录生成后显示。</p>
+        <div class="lineup-list">
+          <div v-for="(lineup,index) in recommendation.lineups ?? []" :key="`${lineup.rank}-${index}`">
+            <b>第 {{lineup.rank}} 名</b>
+            <span>{{lineup.members.map(member => `学生 ${member.studentId}${member.assist ? '（借用）' : ''}`).join(' · ')}}</span>
+          </div>
+        </div>
       </template>
       <p v-else class="empty-recommendation">暂无可靠数据。当前快照没有{{tab===4?'推荐学生':'推荐阵容'}}记录。</p>
     </template>
@@ -174,6 +179,9 @@ p { margin:10px 0 }
 .recommendation-list { display:grid; gap:6px }
 .recommendation-list div { display:grid; grid-template-columns:28px minmax(0,1fr); gap:8px; padding:8px 10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
 .recommendation-list b { color:#70e2ff }
+.lineup-list { display:grid; gap:8px }
+.lineup-list div { display:grid; gap:4px; padding:10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
+.lineup-list b { color:#70e2ff; font-size:12px }
 .empty-recommendation { padding:14px; border:1px dashed #79ccfa50; border-radius:6px; color:#a9c8db }
 button,a { display:flex; align-items:center; gap:6px; border:1px solid #6ad9ff42; box-shadow:none; background:#58a9db12; border-radius:6px; color:#c5f4ff; padding:8px; font:inherit; transition:background-color .2s,border-color .2s,color .2s }
 button:hover,a:hover,button[aria-pressed=true] { background:#1687b938; border-color:#62dcff; color:white }

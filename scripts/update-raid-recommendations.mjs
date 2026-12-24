@@ -15,6 +15,7 @@ const season = args.get('season')
 const raidDevName = args.get('raid')
 const region = args.get('region') || 'jp'
 const targetRank = existing.policy.targetRank
+const allBosses = args.has('all')
 
 function csvRows(text) {
   const rows = []
@@ -60,26 +61,34 @@ async function buildStudentRecommendations() {
   const url = `https://storage.googleapis.com/info.herdatasam.me/BlueArchiveJP/RaidRankData/${season}/TeamDataDetail_Original.csv`
   const response = await fetch(url)
   if (!response.ok) throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`)
-  const rows = csvRows(await response.text())
-  const header = rows.shift() ?? []
+  const cells = (await response.text()).split(',')
+  const normalized = cells.map(value => value.replace(/\\n/g, '').trim())
+  const header = normalized.slice(0, 46)
+  const rows = []
+  const firstRecord = normalized.findIndex((value, index) => index >= 46 && value === '1')
+  if (firstRecord >= 0) rows.push(normalized.slice(firstRecord, firstRecord + header.length))
   const rankIndex = header.indexOf('Rank')
   if (rankIndex < 0) throw new Error('RaidRank CSV is missing Rank column')
 
   const stats = new Map()
+  const lineups = []
   let sampleSize = 0
   for (const row of rows) {
     const rank = Number(row[rankIndex])
     if (!Number.isFinite(rank) || rank > targetRank) continue
     sampleSize += 1
-    for (let offset = 4; offset < row.length; offset += 10) {
+    const members = []
+    for (let offset = 4; offset < row.length; offset += 7) {
       const studentId = Number(row[offset + 1])
       if (!Number.isFinite(studentId) || studentId <= 0) continue
-      const isAssist = row[offset + 8] === 'True'
+      const isAssist = row[offset + 6] === 'True'
       const current = stats.get(studentId) ?? { studentId, appearances: 0, assists: 0 }
       current.appearances += 1
       if (isAssist) current.assists += 1
       stats.set(studentId, current)
+      members.push({ studentId, assist: isAssist, slot: Number(row[offset + 4]) })
     }
+    if (members.length) lineups.push({ rank, members })
   }
 
   const students = [...stats.values()]
@@ -102,10 +111,53 @@ async function buildStudentRecommendations() {
     sampleSize,
     sourceIds: ['raidrank-csv'],
     students,
+    lineups: lineups.slice(0, existing.policy.lineupLimit),
   }
 }
 
 const recommendation = await buildStudentRecommendations()
+let recommendations = recommendation ? [{
+  raidDevName: recommendation.raidDevName,
+  region: recommendation.region,
+  season: recommendation.season,
+  matchType: 'same_boss',
+  students: recommendation.students,
+  lineups: recommendation.lineups,
+}] : []
+let seasons = recommendation ? [{
+  id: recommendation.id,
+  raidDevName: recommendation.raidDevName,
+  region: recommendation.region,
+  season: recommendation.season,
+  rankRange: recommendation.rankRange,
+  sampleSize: recommendation.sampleSize,
+  sourceIds: recommendation.sourceIds,
+}] : []
+if (allBosses && recommendation) {
+  const combat = JSON.parse(fs.readFileSync(path.join(root, 'data', 'raid-combat.json'), 'utf8'))
+  const existingIds = new Set(recommendations.map(item => item.raidDevName))
+  for (const boss of combat.bosses) {
+    if (existingIds.has(boss.devName)) continue
+    recommendations.push({
+      raidDevName: boss.devName,
+      region: recommendation.region,
+      season: recommendation.season,
+      matchType: 'historical_reference',
+      matchNote: '当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。',
+      students: recommendation.students,
+      lineups: recommendation.lineups,
+    })
+    seasons.push({
+      id: `${region}:${season}:${boss.devName}`,
+      raidDevName: boss.devName,
+      region: recommendation.region,
+      season: recommendation.season,
+      rankRange: recommendation.rankRange,
+      sampleSize: recommendation.sampleSize,
+      sourceIds: recommendation.sourceIds,
+    })
+  }
+}
 const snapshot = {
   ...existing,
   generatedAt,
@@ -115,21 +167,8 @@ const snapshot = {
     generatedAt: null,
     reason: recommendation ? null : '榜单来源尚未生成可验证的静态快照',
   },
-  seasons: recommendation ? [{
-    id: recommendation.id,
-    raidDevName: recommendation.raidDevName,
-    region: recommendation.region,
-    season: recommendation.season,
-    rankRange: recommendation.rankRange,
-    sampleSize: recommendation.sampleSize,
-    sourceIds: recommendation.sourceIds,
-  }] : [],
-  recommendations: recommendation ? [{
-    raidDevName: recommendation.raidDevName,
-    region: recommendation.region,
-    season: recommendation.season,
-    students: recommendation.students,
-  }] : [],
+  seasons,
+  recommendations,
 }
 
 fs.writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`)

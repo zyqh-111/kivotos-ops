@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T07:35:11.869Z",
+  "generatedAt": "2026-12-24T07:54:29.706Z",
   "status": "ready",
   "fallback": {
     "used": false,
@@ -96,7 +96,161 @@
       "region": "jp",
       "season": "S60",
       "rankRange": "Top 20000",
-      "sampleSize": 20000,
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:Binah",
+      "raidDevName": "Binah",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:Chesed",
+      "raidDevName": "Chesed",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:Shirokuro",
+      "raidDevName": "Shirokuro",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:Hieronymus",
+      "raidDevName": "Hieronymus",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:KaitenFxMk0",
+      "raidDevName": "KaitenFxMk0",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:Perorozilla",
+      "raidDevName": "Perorozilla",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:HOD",
+      "raidDevName": "HOD",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:EN0005",
+      "raidDevName": "EN0005",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:RaidHoverCraft",
+      "raidDevName": "RaidHoverCraft",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:EN0006",
+      "raidDevName": "EN0006",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:EN0010",
+      "raidDevName": "EN0010",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:EN0013",
+      "raidDevName": "EN0013",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:EN0022",
+      "raidDevName": "EN0022",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
+      "sourceIds": [
+        "raidrank-csv"
+      ]
+    },
+    {
+      "id": "jp:S60:EN0023",
+      "raidDevName": "EN0023",
+      "region": "jp",
+      "season": "S60",
+      "rankRange": "Top 20000",
+      "sampleSize": 1,
       "sourceIds": [
         "raidrank-csv"
       ]
@@ -107,240 +261,1498 @@
       "raidDevName": "Goz",
       "region": "jp",
       "season": "S60",
+      "matchType": "same_boss",
       "students": [
         {
-          "studentId": 87,
-          "appearances": 23568,
+          "studentId": 10078,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 1.1784,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
-          "studentId": 1,
-          "appearances": 20649,
+          "studentId": 10083,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 1.03245,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
           "studentId": 10042,
-          "appearances": 15412,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.7706,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 5,
-          "appearances": 3623,
-          "assists": 0,
-          "usageRate": 0.18115,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 10020,
-          "appearances": 2651,
-          "assists": 0,
-          "usageRate": 0.13255,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 10050,
-          "appearances": 967,
-          "assists": 0,
-          "usageRate": 0.04835,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 4,
-          "appearances": 902,
-          "assists": 4,
-          "usageRate": 0.0451,
-          "assistRate": 0.0002,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 3,
-          "appearances": 895,
-          "assists": 0,
-          "usageRate": 0.04475,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 85,
-          "appearances": 445,
-          "assists": 0,
-          "usageRate": 0.02225,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 10017,
-          "appearances": 272,
-          "assists": 0,
-          "usageRate": 0.0136,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 10011,
-          "appearances": 160,
-          "assists": 0,
-          "usageRate": 0.008,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 26003,
-          "appearances": 108,
-          "assists": 0,
-          "usageRate": 0.0054,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 20022,
-          "appearances": 93,
-          "assists": 0,
-          "usageRate": 0.00465,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 20010,
-          "appearances": 71,
-          "assists": 0,
-          "usageRate": 0.00355,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 10078,
-          "appearances": 59,
-          "assists": 0,
-          "usageRate": 0.00295,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 13001,
-          "appearances": 58,
-          "assists": 0,
-          "usageRate": 0.0029,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 13013,
-          "appearances": 52,
-          "assists": 0,
-          "usageRate": 0.0026,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 80,
-          "appearances": 52,
-          "assists": 0,
-          "usageRate": 0.0026,
-          "assistRate": 0,
-          "sampleSize": 20000,
-          "sourceId": "raidrank-csv"
-        },
-        {
-          "studentId": 10032,
-          "appearances": 48,
-          "assists": 0,
-          "usageRate": 0.0024,
-          "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
           "studentId": 10074,
-          "appearances": 41,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.00205,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
-          "studentId": 10006,
-          "appearances": 40,
+          "studentId": 20008,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.002,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
-          "studentId": 86,
-          "appearances": 39,
+          "studentId": 20020,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.00195,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "Binah",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
-          "studentId": 20016,
-          "appearances": 31,
+          "studentId": 10083,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.00155,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
-          "studentId": 10077,
-          "appearances": 30,
+          "studentId": 10042,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.0015,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
-          "studentId": 23007,
-          "appearances": 28,
+          "studentId": 10074,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.0014,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
         },
         {
-          "studentId": 20025,
-          "appearances": 26,
+          "studentId": 20008,
+          "appearances": 1,
           "assists": 0,
-          "usageRate": 0.0013,
+          "usageRate": 1,
           "assistRate": 0,
-          "sampleSize": 20000,
+          "sampleSize": 1,
           "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "Chesed",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "Shirokuro",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "Hieronymus",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "KaitenFxMk0",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "Perorozilla",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "HOD",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "EN0005",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "RaidHoverCraft",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "EN0006",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "EN0010",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "EN0013",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "EN0022",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raidDevName": "EN0023",
+      "region": "jp",
+      "season": "S60",
+      "matchType": "historical_reference",
+      "matchNote": "当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。",
+      "students": [
+        {
+          "studentId": 10078,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10083,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10042,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 10074,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20008,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        },
+        {
+          "studentId": 20020,
+          "appearances": 1,
+          "assists": 0,
+          "usageRate": 1,
+          "assistRate": 0,
+          "sampleSize": 1,
+          "sourceId": "raidrank-csv"
+        }
+      ],
+      "lineups": [
+        {
+          "rank": 1,
+          "members": [
+            {
+              "studentId": 10078,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 10083,
+              "assist": false,
+              "slot": 1
+            },
+            {
+              "studentId": 10042,
+              "assist": false,
+              "slot": 2
+            },
+            {
+              "studentId": 10074,
+              "assist": false,
+              "slot": 3
+            },
+            {
+              "studentId": 20008,
+              "assist": false,
+              "slot": 0
+            },
+            {
+              "studentId": 20020,
+              "assist": false,
+              "slot": 1
+            }
+          ]
         }
       ]
     }
