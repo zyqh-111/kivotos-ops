@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T07:22:24.781Z",
+  "status": "unavailable",
+  "fallback": {
+    "used": false,
+    "generatedAt": null,
+    "reason": "榜单来源尚未生成可验证的静态快照"
+  },
+  "policy": {
+    "defaultRegion": "cn",
+    "regions": [
+      {
+        "id": "cn",
+        "label": "国服"
+      },
+      {
+        "id": "jp",
+        "label": "日服"
+      },
+      {
+        "id": "global",
+        "label": "国际服"
+      }
+    ],
+    "targetRank": 20000,
+    "seasonStrategy": "latest_same_raid_then_terrain_armor",
+    "mergeStrategy": "sample_weighted_same_region",
+    "maxLookbackSeasons": 3,
+    "minimumReliableSamples": 100,
+    "studentBuckets": {
+      "core": 6,
+      "common": 14,
+      "special": 6
+    },
+    "lineupLimit": 10
+  },
+  "sources": [
+    {
+      "id": "arona-icu",
+      "label": "什亭之匣 arona.icu",
+      "kind": "usage_and_lineups",
+      "regions": [
+        "cn",
+        "jp",
+        "global"
+      ],
+      "access": "build_snapshot",
+      "weight": 1,
+      "url": "https://arona.icu/raidRank",
+      "note": "需要鉴权；Token 不进入浏览器"
+    },
+    {
+      "id": "plana-stats",
+      "label": "Plana Stats",
+      "kind": "usage_and_lineups",
+      "regions": [
+        "jp",
+        "global"
+      ],
+      "access": "build_snapshot",
+      "weight": 0.8,
+      "url": "https://www.plana-stats.com/",
+      "note": "页面统计口径需在抓取时记录"
+    },
+    {
+      "id": "hina-student-insights",
+      "label": "HINA LOVES StudentInsights",
+      "kind": "usage_and_lineups",
+      "regions": [
+        "jp",
+        "global"
+      ],
+      "access": "build_snapshot",
+      "weight": 0.6,
+      "url": "https://hina.loves.midokuni.com/StudentInsights",
+      "note": "作为交叉来源，不跨服务器合并"
+    }
+  ],
+  "seasons": [],
+  "recommendations": []
+}

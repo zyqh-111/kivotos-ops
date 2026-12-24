@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'raid-recommendations.json'), 'utf8'))
+
+test('recommendation snapshot exposes the agreed policy', () => {
+  assert.equal(data.schemaVersion, 1)
+  assert.equal(data.policy.defaultRegion, 'cn')
+  assert.equal(data.policy.targetRank, 20000)
+  assert.equal(data.policy.mergeStrategy, 'sample_weighted_same_region')
+  assert.equal(data.policy.maxLookbackSeasons, 3)
+  assert.deepEqual(data.policy.regions.map(region => region.id), ['cn', 'jp', 'global'])
+})
+
+test('recommendation sources never expose runtime credentials', () => {
+  assert.ok(data.sources.length >= 3)
+  for (const source of data.sources) {
+    assert.equal(source.access, 'build_snapshot')
+    assert.equal(typeof source.url, 'string')
+    assert.equal(source.url.startsWith('https://'), true)
+    assert.equal(Object.keys(source).some(key => /token|key|secret|password/i.test(key)), false)
+  }
+})
+
+test('empty recommendation snapshot is explicit rather than demo data', () => {
+  assert.equal(data.status, 'unavailable')
+  assert.deepEqual(data.seasons, [])
+  assert.deepEqual(data.recommendations, [])
+})
