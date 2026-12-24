@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T08:13:09.386Z",
-  "status": "ready",
+  "generatedAt": "2026-12-24T08:22:37.441Z",
+  "status": "stale",
   "fallback": {
-    "used": false,
-    "generatedAt": null,
-    "reason": null
+    "used": true,
+    "generatedAt": "2026-12-24T08:13:09.386Z",
+    "reason": "未提供 ARONA_TOKEN"
   },
   "policy": {
     "defaultRegion": "jp",

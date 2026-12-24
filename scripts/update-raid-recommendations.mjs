@@ -146,17 +146,18 @@ const seasons = recommendation ? [{
   sampleSize: recommendation.sampleSize,
   sourceIds: recommendation.sourceIds,
 }] : []
+const hasFreshSnapshot = Boolean(recommendation)
 const snapshot = {
   ...existing,
   generatedAt,
-  status: recommendation ? 'ready' : 'unavailable',
+  status: hasFreshSnapshot ? 'ready' : (existing.recommendations?.length ? 'stale' : 'unavailable'),
   fallback: {
-    used: false,
-    generatedAt: null,
-    reason: recommendation ? null : (aronaProbe.reason ?? '榜单来源尚未生成可验证的静态快照'),
+    used: !hasFreshSnapshot && Boolean(existing.recommendations?.length),
+    generatedAt: !hasFreshSnapshot && existing.recommendations?.length ? existing.generatedAt : null,
+    reason: hasFreshSnapshot ? null : (aronaProbe.reason ?? '榜单来源尚未生成可验证的静态快照'),
   },
-  seasons,
-  recommendations,
+  seasons: hasFreshSnapshot ? seasons : existing.seasons,
+  recommendations: hasFreshSnapshot ? recommendations : existing.recommendations,
 }
 
 fs.writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`)
