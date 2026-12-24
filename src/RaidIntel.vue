@@ -29,6 +29,10 @@ const recommendationMeta = computed(() => raidRecommendations.seasons.find(item 
   (item as { raidDevName?: string }).raidDevName === props.raid.devName
   && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion,
 ) as { rankRange?:string; sampleSize?:number; sourceIds?:string[] } | undefined)
+const availableRecommendationBosses = computed(() => raidRecommendations.recommendations
+  .map(item => (item as { raidDevName?: string }).raidDevName)
+  .filter(Boolean)
+  .join('、'))
 const statFields = [
   { key:'maxHp', label:'生命值' },
   { key:'attackPower', label:'攻击力' },
@@ -166,7 +170,11 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
           </div>
         </div>
       </template>
-      <p v-else class="empty-recommendation">暂无可靠数据。当前快照没有{{tab===4?'推荐学生':'推荐阵容'}}记录。</p>
+      <p v-else class="empty-recommendation">
+        暂无可靠数据。当前快照没有{{tab===4?'推荐学生':'推荐阵容'}}记录。
+        <template v-if="availableRecommendationBosses">已接入：{{availableRecommendationBosses}}；当前 Boss 需要单独的 arona 快照。</template>
+        <template v-else>请先生成 arona.icu 的总力战数据快照。</template>
+      </p>
     </template>
   </div>
 </template>
