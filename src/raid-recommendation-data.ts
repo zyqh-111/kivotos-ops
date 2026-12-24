@@ -17,6 +17,7 @@ export interface RecommendationSource {
   access: 'build_snapshot'
   weight: number
   url: string
+  endpoint?: string
   note: string
 }
 

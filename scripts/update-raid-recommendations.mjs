@@ -15,7 +15,6 @@ const season = args.get('season')
 const raidDevName = args.get('raid')
 const region = args.get('region') || 'jp'
 const targetRank = existing.policy.targetRank
-const allBosses = args.has('all')
 
 function csvRows(text) {
   const rows = []
@@ -116,7 +115,7 @@ async function buildStudentRecommendations() {
 }
 
 const recommendation = await buildStudentRecommendations()
-let recommendations = recommendation ? [{
+const recommendations = recommendation ? [{
   raidDevName: recommendation.raidDevName,
   region: recommendation.region,
   season: recommendation.season,
@@ -124,7 +123,7 @@ let recommendations = recommendation ? [{
   students: recommendation.students,
   lineups: recommendation.lineups,
 }] : []
-let seasons = recommendation ? [{
+const seasons = recommendation ? [{
   id: recommendation.id,
   raidDevName: recommendation.raidDevName,
   region: recommendation.region,
@@ -133,31 +132,6 @@ let seasons = recommendation ? [{
   sampleSize: recommendation.sampleSize,
   sourceIds: recommendation.sourceIds,
 }] : []
-if (allBosses && recommendation) {
-  const combat = JSON.parse(fs.readFileSync(path.join(root, 'data', 'raid-combat.json'), 'utf8'))
-  const existingIds = new Set(recommendations.map(item => item.raidDevName))
-  for (const boss of combat.bosses) {
-    if (existingIds.has(boss.devName)) continue
-    recommendations.push({
-      raidDevName: boss.devName,
-      region: recommendation.region,
-      season: recommendation.season,
-      matchType: 'historical_reference',
-      matchNote: '当前数据源未提供该 Boss 的独立赛季记录，展示已接入赛季的历史阵容参考。',
-      students: recommendation.students,
-      lineups: recommendation.lineups,
-    })
-    seasons.push({
-      id: `${region}:${season}:${boss.devName}`,
-      raidDevName: boss.devName,
-      region: recommendation.region,
-      season: recommendation.season,
-      rankRange: recommendation.rankRange,
-      sampleSize: recommendation.sampleSize,
-      sourceIds: recommendation.sourceIds,
-    })
-  }
-}
 const snapshot = {
   ...existing,
   generatedAt,
