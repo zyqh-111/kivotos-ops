@@ -33,10 +33,7 @@ try {
   assert.equal(await page.locator('.popup a').filter({hasText:'切赛德'}).count(),1)
   await page.locator('.popup a').filter({hasText:'切赛德'}).click()
   await page.getByText('推荐学生',{exact:true}).click()
-  const studentLink = page.locator('.members a').first()
-  await studentLink.click()
-  await page.waitForURL(/#\/students\/\d+/)
-  assert.ok(await page.locator('main').count())
+  assert.equal(await page.getByText(/暂无可靠数据/).count(),1)
   assert.deepEqual(errors,[])
   console.log('raid integrations passed')
 } finally {

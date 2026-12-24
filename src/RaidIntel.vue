@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ChevronRight } from 'lucide-vue-next'
-import { lineup } from './raid-preview'
 import { raidSkills, skillDescription, type RaidBossData, type RaidUnitData } from './raid-data'
+import { raidRecommendations, recommendationRegionLabel, recommendationSourceLabel } from './raid-recommendation-data'
 
 const props = defineProps<{
   raid:RaidBossData, armor:string, attack:string, level:number, levels:string[], tab:number, skill:number
@@ -21,8 +21,14 @@ const compare = ref(props.level ? props.level-1 : Math.min(1, props.levels.lengt
 watch(() => [props.raid.devName,props.level,props.levels.length], () => {
   compare.value = props.level ? props.level-1 : Math.min(1,props.levels.length-1)
 })
-const safe = ref(false)
-const team = computed(()=>lineup(props.armor,safe.value))
+const recommendation = computed(() => raidRecommendations.recommendations
+  .find((item) => (item as { raidDevName?: string }).raidDevName === props.raid.devName
+    && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion) as
+  { region:string; season:string; students?:unknown[]; lineups?:unknown[] } | undefined)
+const recommendationMeta = computed(() => raidRecommendations.seasons.find(item =>
+  (item as { raidDevName?: string }).raidDevName === props.raid.devName
+  && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion,
+) as { rankRange?:string; sampleSize?:number; sourceIds?:string[] } | undefined)
 const statFields = [
   { key:'maxHp', label:'生命值' },
   { key:'attackPower', label:'攻击力' },
@@ -135,21 +141,25 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
       </div>
     </template>
     <template v-else>
-      <div v-if="tab===5" class="features">
-        <button :aria-pressed="!safe" @click="safe=false">爆发阵容</button>
-        <button :aria-pressed="safe" @click="safe=true">生存阵容</button>
+      <div v-if="recommendation" class="recommendation-meta">
+        <span>{{recommendationRegionLabel(recommendation.region)}} · {{recommendation.season}}</span>
+        <span>{{recommendationMeta?.rankRange ?? '排名范围未提供'}}</span>
+        <span>样本 {{recommendationMeta?.sampleSize?.toLocaleString('zh-CN') ?? '—'}}</span>
+        <span>{{(recommendationMeta?.sourceIds ?? []).map(recommendationSourceLabel).join('、') || '来源未提供'}}</span>
       </div>
-      <p v-if="tab===5">{{safe?'心奈和芹娜分担治疗，小玉覆盖主力输出。':`亚子和日鞠的增益集中给${team[1].name}，再释放输出技能。`}}</p>
-      <template v-for="(group,i) in ['突击','支援']" :key="group">
-        <h4>{{group}}</h4>
-        <div class="members">
-          <a v-for="(student,j) in (i ? team.slice(4) : team.slice(0,4))" :key="student.id" :href="`#/students/${student.id}`">
-            <img :src="student.image" alt="">
-            <b>{{tab===5 ? `${j+1} · ` : ''}}{{student.name}}</b>
-            <span>{{student.role}}</span>
-          </a>
+      <template v-if="recommendation && tab===4">
+        <h4>推荐学生</h4>
+        <div class="recommendation-list">
+          <div v-for="(student,index) in recommendation.students ?? []" :key="`${student}-${index}`">
+            <b>{{index + 1}}</b><span>{{String(student)}}</span>
+          </div>
         </div>
       </template>
+      <template v-else-if="recommendation && tab===5">
+        <h4>推荐阵容</h4>
+        <p>阵容数据已接入快照，详细分队将在对应赛季阵容记录生成后显示。</p>
+      </template>
+      <p v-else class="empty-recommendation">暂无可靠数据。当前快照没有{{tab===4?'推荐学生':'推荐阵容'}}记录。</p>
     </template>
   </div>
 </template>
@@ -159,6 +169,11 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
 h4 { margin:24px 0 11px; color:#f4fbff; font-size:15px; border-left:3px solid var(--accent); padding:2px 0 2px 10px }
 p { margin:10px 0 }
 .features,.skills,.members { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px }
+.recommendation-meta { display:flex; flex-wrap:wrap; gap:6px 12px; margin:14px 0; color:#a9c8db; font-size:12px }
+.recommendation-list { display:grid; gap:6px }
+.recommendation-list div { display:grid; grid-template-columns:28px minmax(0,1fr); gap:8px; padding:8px 10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
+.recommendation-list b { color:#70e2ff }
+.empty-recommendation { padding:14px; border:1px dashed #79ccfa50; border-radius:6px; color:#a9c8db }
 button,a { display:flex; align-items:center; gap:6px; border:1px solid #6ad9ff42; box-shadow:none; background:#58a9db12; border-radius:6px; color:#c5f4ff; padding:8px; font:inherit; transition:background-color .2s,border-color .2s,color .2s }
 button:hover,a:hover,button[aria-pressed=true] { background:#1687b938; border-color:#62dcff; color:white }
 button:focus-visible,a:focus-visible,select:focus-visible { outline:2px solid #72e6ff; outline-offset:2px }
