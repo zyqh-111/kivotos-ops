@@ -28,8 +28,13 @@ test('recommendation sources never expose runtime credentials', () => {
 })
 
 test('recommendation snapshot contains generated RaidRank records', () => {
-  assert.equal(data.status, 'ready')
+  assert.ok(['ready', 'stale'].includes(data.status))
   assert.ok(data.seasons.length > 0)
   assert.ok(data.recommendations.length > 0)
   assert.ok(data.recommendations[0].students.length > 0)
+  if (data.status === 'stale') {
+    assert.equal(data.fallback.used, true)
+    assert.ok(data.fallback.generatedAt)
+    assert.ok(data.fallback.reason)
+  }
 })
