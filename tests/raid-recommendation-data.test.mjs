@@ -24,6 +24,7 @@ test('recommendation sources never expose runtime credentials', () => {
     assert.equal(source.url.startsWith('https://'), true)
     assert.equal(Object.keys(source).some(key => /token|key|secret|password/i.test(key)), false)
   }
+  assert.ok(data.sources.some(source => source.id === 'raidrank-csv'))
 })
 
 test('empty recommendation snapshot is explicit rather than demo data', () => {
