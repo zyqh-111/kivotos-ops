@@ -15,6 +15,7 @@ const season = args.get('season')
 const raidDevName = args.get('raid')
 const region = args.get('region') || 'jp'
 const targetRank = existing.policy.targetRank
+const aronaToken = process.env.ARONA_TOKEN
 
 function csvRows(text) {
   const rows = []
@@ -114,7 +115,20 @@ async function buildStudentRecommendations() {
   }
 }
 
+async function fetchAronaFormation({ server, season }) {
+  if (!aronaToken) return { status: 'skipped', reason: '未提供 ARONA_TOKEN' }
+  const url = `https://api.arona.icu/raid/role/team_formation/${server}?s=${encodeURIComponent(season)}&n=${targetRank}&v=10`
+  const response = await fetch(url, {
+    headers: { Authorization: `ba-token ${aronaToken}` },
+  })
+  if (!response.ok) return { status: 'failed', reason: `HTTP ${response.status}` }
+  const payload = await response.json()
+  if (payload?.crypt) return { status: 'encrypted', reason: 'arona.icu 返回加密响应，需使用站点 WASM 解密器' }
+  return { status: 'ready', data: payload }
+}
+
 const recommendation = await buildStudentRecommendations()
+const aronaProbe = await fetchAronaFormation({ server: region, season })
 const recommendations = recommendation ? [{
   raidDevName: recommendation.raidDevName,
   region: recommendation.region,
@@ -139,7 +153,7 @@ const snapshot = {
   fallback: {
     used: false,
     generatedAt: null,
-    reason: recommendation ? null : '榜单来源尚未生成可验证的静态快照',
+    reason: recommendation ? null : (aronaProbe.reason ?? '榜单来源尚未生成可验证的静态快照'),
   },
   seasons,
   recommendations,
