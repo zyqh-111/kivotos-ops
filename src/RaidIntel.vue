@@ -24,7 +24,7 @@ watch(() => [props.raid.devName,props.level,props.levels.length], () => {
 const recommendation = computed(() => raidRecommendations.recommendations
   .find((item) => (item as { raidDevName?: string }).raidDevName === props.raid.devName
     && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion) as
-  { region:string; season:string; students?:{ studentId:number; usageRate:number; appearances:number }[]; lineups?:{ rank:number; members:{studentId:number; assist:boolean}[] }[] } | undefined)
+  { region:string; season:string; students?:{ studentId:number; name?:string; usageRate:number; appearances:number }[]; lineups?:{ rank:number; count?:number; members:{studentId:number; name?:string; assist:boolean}[] }[] } | undefined)
 const recommendationMeta = computed(() => raidRecommendations.seasons.find(item =>
   (item as { raidDevName?: string }).raidDevName === props.raid.devName
   && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion,
@@ -157,7 +157,8 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
         <div class="recommendation-list">
           <div v-for="(student,index) in recommendation.students ?? []" :key="`${student.studentId}-${index}`">
             <b>{{index + 1}}</b>
-            <span>学生 {{student.studentId}} · 使用率 {{(student.usageRate * 100).toFixed(2)}}% · 出场 {{student.appearances.toLocaleString('zh-CN')}} 次</span>
+            <a :href="`#/students/${student.studentId}`">{{student.name ?? `学生 ${student.studentId}`}}</a>
+            <span>使用率 {{(student.usageRate * 100).toFixed(2)}}% · 出场 {{student.appearances.toLocaleString('zh-CN')}} 次</span>
           </div>
         </div>
       </template>
@@ -166,7 +167,7 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
         <div class="lineup-list">
           <div v-for="(lineup,index) in recommendation.lineups ?? []" :key="`${lineup.rank}-${index}`">
             <b>第 {{lineup.rank}} 名</b>
-            <span>{{lineup.members.map(member => `学生 ${member.studentId}${member.assist ? '（借用）' : ''}`).join(' · ')}}</span>
+            <span>{{lineup.members.map(member => `${member.name ?? `学生 ${member.studentId}`}${member.assist ? '（借用）' : ''}`).join(' · ')}} · 出现 {{lineup.count?.toLocaleString('zh-CN') ?? '—'}} 次</span>
           </div>
         </div>
       </template>

@@ -14,7 +14,7 @@ export interface RecommendationSource {
   label: string
   kind: RecommendationSourceKind
   regions: RaidRecommendationRegion[]
-  access: 'build_snapshot'
+  access: 'build_snapshot' | 'imported_snapshot'
   weight: number
   url: string
   endpoint?: string

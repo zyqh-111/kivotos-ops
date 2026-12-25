@@ -9,7 +9,7 @@ const data = JSON.parse(fs.readFileSync(path.join(root, 'data', 'raid-recommenda
 
 test('recommendation snapshot exposes the agreed policy', () => {
   assert.equal(data.schemaVersion, 1)
-  assert.equal(data.policy.defaultRegion, 'jp')
+  assert.equal(data.policy.defaultRegion, 'cn')
   assert.equal(data.policy.targetRank, 20000)
   assert.equal(data.policy.mergeStrategy, 'sample_weighted_same_region')
   assert.equal(data.policy.maxLookbackSeasons, 3)
@@ -19,7 +19,7 @@ test('recommendation snapshot exposes the agreed policy', () => {
 test('recommendation sources never expose runtime credentials', () => {
   assert.ok(data.sources.length >= 3)
   for (const source of data.sources) {
-    assert.equal(source.access, 'build_snapshot')
+    assert.ok(['build_snapshot', 'imported_snapshot'].includes(source.access))
     assert.equal(typeof source.url, 'string')
     assert.equal(source.url.startsWith('https://'), true)
     assert.equal(Object.keys(source).some(key => /token|key|secret|password/i.test(key)), false)

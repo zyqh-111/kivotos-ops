@@ -7,6 +7,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "update:raid-data": "node scripts/update-raid-data.mjs",
     "update:raid-recommendations": "node scripts/update-raid-recommendations.mjs"
+    ,"import:raid-recommendations": "node scripts/import-arona-recommendations.mjs"
   },
   "dependencies": {
     "lucide-vue-next": "^0.468.0",
