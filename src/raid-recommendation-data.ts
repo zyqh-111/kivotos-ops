@@ -1,6 +1,6 @@
 import recommendationData from '../data/raid-recommendations.json'
 
-export type RaidRecommendationRegion = 'cn' | 'jp' | 'global'
+export type RaidRecommendationRegion = 'cn' | 'jp' | 'tw' | 'kr' | 'global'
 export type RecommendationStatus = 'ready' | 'stale' | 'unavailable'
 export type RecommendationSourceKind = 'usage_and_lineups'
 

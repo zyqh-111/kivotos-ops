@@ -26,56 +26,79 @@ const devNameByChineseName = {
   '悪夢急行': 'EN0023',
 }
 
-const server = input.raidUsage.servers.find(item => item.server === '官服')
-if (!server) throw new Error('arona 导出中没有官服数据')
+const regionByServer = new Map([
+  ['官服', 'cn'],
+  ['日服', 'jp'],
+  ['港澳台服', 'tw'],
+  ['韩服', 'kr'],
+])
+const servers = input.raidUsage.servers.filter(item => regionByServer.has(item.server))
+if (!servers.some(item => item.server === '官服')) throw new Error('arona 导出中没有官服数据')
+if (servers.length !== regionByServer.size) {
+  const missing = [...regionByServer.keys()].filter(name => !servers.some(item => item.server === name))
+  throw new Error(`arona 导出中缺少服务器数据：${missing.join('、')}`)
+}
 
-const recommendations = server.bosses.map(boss => ({
-  raidDevName: devNameByChineseName[boss.boss] ?? boss.boss,
-  region: 'cn',
-  season: `S${boss.seasonNo}`,
-  matchType: 'same_boss',
-  terrain: boss.terrainLabel,
-  rankRange: `Top ${boss.topN.toLocaleString('en-US')}`,
-  sampleSize: boss.topPlayers,
-  students: boss.students.slice(0, 26).map(student => ({
-    studentId: student.id,
-    name: student.name,
-    usageRate: student.usageRate / 100,
-    appearances: student.uses,
-    selfUses: student.selfUses,
-    borrowUses: student.borrowUses,
-    byDifficulty: student.byDifficulty,
-    sourceId: 'arona-raid-export',
-  })),
-  lineups: boss.teams.slice(0, 10).map((team, index) => ({
-    rank: index + 1,
-    count: team.count,
-    rate: team.rate / 100,
-    members: team.team.map(studentId => ({
-      studentId,
-      name: boss.students.find(student => student.id === studentId)?.name,
-      assist: false,
+const recommendations = servers.flatMap(server => {
+  const region = regionByServer.get(server.server)
+  return server.bosses.map(boss => ({
+    raidDevName: devNameByChineseName[boss.boss] ?? boss.boss,
+    region,
+    season: `S${boss.seasonNo}`,
+    matchType: 'same_boss',
+    terrain: boss.terrainLabel,
+    rankRange: `Top ${boss.topN.toLocaleString('en-US')}`,
+    sampleSize: boss.topPlayers,
+    students: boss.students.slice(0, 26).map(student => ({
+      studentId: student.id,
+      name: student.name,
+      usageRate: student.usageRate / 100,
+      appearances: student.uses,
+      selfUses: student.selfUses,
+      borrowUses: student.borrowUses,
+      byDifficulty: student.byDifficulty,
+      sourceId: 'arona-raid-export',
     })),
-  })),
-}))
+    lineups: boss.teams.slice(0, 10).map((team, index) => ({
+      rank: index + 1,
+      count: team.count,
+      rate: team.rate / 100,
+      members: team.team.map(studentId => ({
+        studentId,
+        name: boss.students.find(student => student.id === studentId)?.name,
+        assist: false,
+      })),
+    })),
+  }))
+})
 
-const seasons = server.bosses.map(boss => ({
-  id: `cn:S${boss.seasonNo}:${devNameByChineseName[boss.boss] ?? boss.boss}`,
-  raidDevName: devNameByChineseName[boss.boss] ?? boss.boss,
-  region: 'cn',
-  season: `S${boss.seasonNo}`,
-  rankRange: `Top ${boss.topN.toLocaleString('en-US')}`,
-  sampleSize: boss.topPlayers,
-  sourceIds: ['arona-raid-export'],
-}))
+const seasons = servers.flatMap(server => {
+  const region = regionByServer.get(server.server)
+  return server.bosses.map(boss => ({
+    id: `${region}:S${boss.seasonNo}:${devNameByChineseName[boss.boss] ?? boss.boss}`,
+    raidDevName: devNameByChineseName[boss.boss] ?? boss.boss,
+    region,
+    season: `S${boss.seasonNo}`,
+    rankRange: `Top ${boss.topN.toLocaleString('en-US')}`,
+    sampleSize: boss.topPlayers,
+    sourceIds: ['arona-raid-export'],
+  }))
+})
 
+const regions = new Map(existing.policy.regions.map(region => [region.id, region]))
+regions.set('tw', { id: 'tw', label: '港澳台服' })
+regions.set('kr', { id: 'kr', label: '韩服' })
 const snapshot = {
   ...existing,
+  policy: {
+    ...existing.policy,
+    regions: [...regions.values()],
+  },
   generatedAt: input.exportedAt,
   status: 'ready',
   fallback: { used: false, generatedAt: null, reason: null },
   sources: existing.sources.map(source => source.id === 'arona-icu'
-    ? { ...source, access: 'imported_snapshot', weight: 1, note: '由 arona.icu 页面导出快照生成，最终展示保留来源标注' }
+    ? { ...source, regions: ['cn', 'jp', 'tw', 'kr'], access: 'imported_snapshot', weight: 1, note: '由 arona.icu 各服务器页面导出快照生成' }
     : source),
   seasons,
   recommendations,
