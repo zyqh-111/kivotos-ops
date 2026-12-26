@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ChevronRight } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, Globe2 } from 'lucide-vue-next'
 import { raidSkills, skillDescription, type RaidBossData, type RaidUnitData } from './raid-data'
 import { raidRecommendations, recommendationRegionLabel } from './raid-recommendation-data'
 
 const props = defineProps<{
-  raid:RaidBossData, armor:string, attack:string, level:number, levels:string[], tab:number, skill:number
+  raid:RaidBossData, armor:string, attack:string, level:number, levels:string[], tab:number, skill:number, region:string
 }>()
-defineEmits<{inspect:[i:number],navigate:[tab:number]}>()
+const emit = defineEmits<{inspect:[i:number],navigate:[tab:number],region:[region:string]}>()
 const skillImages = import.meta.glob<string>('../images/skill/raid/*.webp', { eager:true, import:'default' })
 const studentIcons = import.meta.glob<string>('../images/student/icon/*.webp', { eager:true, import:'default' })
 const skills = computed(() => (props.raid.difficulties[props.level]?.skillIds ?? [])
@@ -16,6 +16,9 @@ const skills = computed(() => (props.raid.difficulties[props.level]?.skillIds ??
 const selectedSkill = computed(() => skills.value[props.skill] ?? skills.value[0])
 const skillImage = (icon: string) => skillImages[`../images/skill/raid/${icon}.webp`]
 const studentIcon = (id: number) => studentIcons[`../images/student/icon/${id}.webp`]
+const availableRegions = computed(() => raidRecommendations.policy.regions.filter(region =>
+  raidRecommendations.recommendations.some(item => (item as { region?:string }).region === region.id),
+))
 const skillTypeNames: Record<string,string> = {
   Ex:'EX技能', Normal:'普通技能', Public:'公开技能', Passive:'被动技能', ExtraPassive:'额外被动',
 }
@@ -25,18 +28,21 @@ watch(() => [props.raid.devName,props.level,props.levels.length], () => {
 })
 const recommendation = computed(() => raidRecommendations.recommendations
   .find((item) => (item as { raidDevName?: string }).raidDevName === props.raid.devName
-    && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion) as
+    && (item as { region?: string }).region === props.region) as
   { region:string; season:string; students?:{ studentId:number; name?:string; usageRate:number; appearances:number }[]; lineups?:{ rank:number; count?:number; members:{studentId:number; name?:string; assist:boolean}[] }[] } | undefined)
 const recommendationMeta = computed(() => raidRecommendations.seasons.find(item =>
   (item as { raidDevName?: string }).raidDevName === props.raid.devName
-  && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion,
+  && (item as { region?: string }).region === props.region,
 ) as { rankRange?:string; sampleSize?:number; sourceIds?:string[] } | undefined)
 const maxUsageRate = computed(() => Math.max(0, ...(recommendation.value?.students ?? []).map(student => student.usageRate)))
 const usageWidth = (rate: number) => `${maxUsageRate.value ? Math.max(0, rate / maxUsageRate.value * 100) : 0}%`
-const availableRecommendationBosses = computed(() => raidRecommendations.recommendations
-  .map(item => (item as { raidDevName?: string }).raidDevName)
-  .filter(Boolean)
-  .join('、'))
+const hasOtherRegionRecommendation = computed(() => raidRecommendations.recommendations.some(item =>
+  (item as { raidDevName?:string; region?:string }).raidDevName === props.raid.devName
+  && (item as { region?:string }).region !== props.region,
+))
+function selectRegion(event: Event) {
+  emit('region', (event.target as HTMLSelectElement).value)
+}
 const statFields = [
   { key:'maxHp', label:'生命值' },
   { key:'attackPower', label:'攻击力' },
@@ -149,10 +155,23 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
       </div>
     </template>
     <template v-else>
-      <div v-if="recommendation" class="recommendation-meta">
-        <span>{{recommendationRegionLabel(recommendation.region)}} · {{recommendation.season}}</span>
-        <span>{{recommendationMeta?.rankRange ?? '排名范围未提供'}}</span>
-        <span>样本 {{recommendationMeta?.sampleSize?.toLocaleString('zh-CN') ?? '—'}}</span>
+      <div class="recommendation-toolbar">
+        <div v-if="recommendation" class="recommendation-meta">
+          <span>{{recommendationRegionLabel(recommendation.region)}} · {{recommendation.season}}</span>
+          <span>{{recommendationMeta?.rankRange ?? '排名范围未提供'}}</span>
+          <span>样本 {{recommendationMeta?.sampleSize?.toLocaleString('zh-CN') ?? '—'}}</span>
+        </div>
+        <div v-else class="recommendation-meta recommendation-empty-meta">
+          <span>{{recommendationRegionLabel(region)}} · 当前 Boss 暂无该服快照</span>
+        </div>
+        <label class="server-switch">
+          <Globe2 aria-hidden="true"/>
+          <span class="server-caption">服务器</span>
+          <select :value="region" aria-label="切换服务器" @change="selectRegion">
+            <option v-for="item in availableRegions" :key="item.id" :value="item.id">{{item.label}}</option>
+          </select>
+          <ChevronDown class="server-chevron" aria-hidden="true"/>
+        </label>
       </div>
       <template v-if="recommendation && tab===4">
         <h4>推荐学生</h4>
@@ -189,9 +208,9 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
         </div>
       </template>
       <p v-else class="empty-recommendation">
-        暂无可靠数据。当前快照没有{{tab===4?'推荐学生':'推荐阵容'}}记录。
-        <template v-if="availableRecommendationBosses">已接入：{{availableRecommendationBosses}}；当前 Boss 需要单独的 arona 快照。</template>
-        <template v-else>请先生成 arona.icu 的总力战数据快照。</template>
+        当前{{recommendationRegionLabel(region)}}没有该 Boss 的{{tab===4?'推荐学生':'推荐阵容'}}记录。
+        <template v-if="hasOtherRegionRecommendation">该 Boss 在其他服务器有数据，可切换服务器查看。</template>
+        <template v-else>目前没有可用的服务器快照。</template>
       </p>
     </template>
   </div>
@@ -202,7 +221,16 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
 h4 { margin:26px 0 12px; color:#f4fbff; font-size:16px; border-left:3px solid var(--accent); padding:3px 0 3px 10px }
 p { margin:10px 0 }
 .features,.skills,.members { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px }
-.recommendation-meta { display:flex; flex-wrap:wrap; gap:8px 18px; margin:16px 0 20px; padding:11px 13px; border-left:2px solid var(--accent); background:#123047a8; color:#c1d9e8; font-size:13px }
+.recommendation-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; gap:10px; margin:16px 0 20px }
+.recommendation-meta { display:flex; align-content:center; flex-wrap:wrap; gap:8px 18px; min-height:48px; margin:0; padding:10px 13px; border-left:2px solid var(--accent); background:#123047a8; color:#c1d9e8; font-size:13px }
+.recommendation-empty-meta { color:#c5d9e7 }
+.server-switch { display:flex; align-items:center; gap:7px; min-height:48px; padding:0 11px; border:1px solid #70d9f052; border-radius:6px; background:#12364d; color:#e8f6ff; cursor:pointer; transition:background-color .2s,border-color .2s }
+.server-switch:hover { border-color:#70e2ff; background:#17435c }
+.server-switch:focus-within { outline:2px solid #72e6ff; outline-offset:2px }
+.server-switch svg { width:16px; height:16px; flex:none; color:#7ce3f5 }
+.server-switch .server-caption { color:#adc9d9; font-size:12px }
+.server-switch select { width:auto; height:auto; min-width:66px; margin:0; padding:0 15px 0 0; border:0; border-radius:0; appearance:none; background:transparent; color:#f4fbff; font:inherit; font-size:13px; font-weight:600; line-height:1.3; cursor:pointer }
+.server-switch .server-chevron { width:13px; height:13px; margin-left:-14px; pointer-events:none }
 .recommendation-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px }
 .student-recommendation { display:grid; grid-template-columns:28px 64px minmax(0,1fr); align-items:center; gap:12px; min-width:0; padding:10px 12px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294080 }
 .student-rank { color:#70e2ff; font-variant-numeric:tabular-nums }
@@ -276,5 +304,12 @@ a span { font-size:12px }
   .student-link { width:56px }
   .lineup-member a { width:48px }
   .recommendation-meta { gap:6px 12px }
+}
+@container (max-width:420px) {
+  .recommendation-toolbar { gap:7px }
+  .recommendation-meta { padding:8px 9px; gap:5px 9px; font-size:12px }
+  .server-switch { gap:5px; min-height:44px; padding:0 8px }
+  .server-switch .server-caption { display:none }
+  .server-switch select { min-width:60px; font-size:12px }
 }
 </style>

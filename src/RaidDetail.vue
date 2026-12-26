@@ -3,6 +3,7 @@ import { computed, ref, watch, onUnmounted } from 'vue'
 import RaidIntel from './RaidIntel.vue'
 import { ArrowLeft, ChevronUp, ChevronDown, Star, Crosshair, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
 import { attackName, raidCombat, type RaidBossData } from './raid-data'
+import { raidRecommendations } from './raid-recommendation-data'
 
 type Boss = {
   name:string, id:string, number:string, image:string, portrait:string, portraitShape:string,
@@ -20,6 +21,14 @@ const attackColors: Record<string,string> = {
   普通:'#506783', 爆发:'#cf3450', 贯穿:'#ac7400', 神秘:'#147fc5', 振动:'#904ac4', 分解:'#198b79',
 }
 const tabs = ['综合概览','属性数据','技能详情','特殊机制','推荐学生','推荐阵容']
+const recommendationRegions = raidRecommendations.policy.regions.filter(region =>
+  raidRecommendations.recommendations.some(item => (item as { region?:string }).region === region.id),
+)
+const defaultRecommendationRegion = recommendationRegions.find(region => region.id === raidRecommendations.policy.defaultRegion)?.id
+  ?? recommendationRegions[0]?.id ?? 'cn'
+function normalizeRecommendationRegion(region: string | null) {
+  return recommendationRegions.some(item => item.id === region) ? region! : defaultRecommendationRegion
+}
 function readState() {
   const params = new URLSearchParams(props.route.split('?')[1] || '')
   return {
@@ -27,6 +36,7 @@ function readState() {
     skill: Math.max(0,Math.min(2,Number(params.get('skill') || 0))),
     level: Math.max(0,Number(params.get('level') || 5)),
     terrain: Math.max(0,Number(params.get('terrain') || 0)),
+    region: normalizeRecommendationRegion(params.get('region')),
   }
 }
 const initial = readState()
@@ -39,6 +49,7 @@ function inspectSkill(i:number) {
 const folded = ref(false)
 const level = ref(Math.min(initial.level, props.boss.data.maxDifficulty))
 const terrain = ref(Math.min(initial.terrain, Math.max(0, props.boss.data.terrains.length-1)))
+const region = ref(initial.region)
 const attackType = computed(() => level.value < 5 ? props.boss.data.bulletType : props.boss.data.bulletTypeInsane)
 const attack = computed(() => attackName(attackType.value))
 const terrainName = computed(() => terrains[props.boss.data.terrains[terrain.value]] ?? props.boss.data.terrains[terrain.value] ?? '未提供')
@@ -53,17 +64,19 @@ watch(() => props.route, () => {
   level.value = Math.min(next.level, props.boss.data.maxDifficulty)
   terrain.value = Math.min(next.terrain, Math.max(0, props.boss.data.terrains.length-1))
   skill.value = Math.min(next.skill, Math.max(0, props.boss.data.difficulties[level.value]?.skillIds.length - 1))
+  region.value = next.region
 })
 watch([level, () => props.boss.id], () => {
   const skillCount = props.boss.data.difficulties[level.value]?.skillIds.length ?? 0
   skill.value = Math.min(skill.value, Math.max(0, skillCount-1))
 })
-watch([tab,skill,level,terrain], () => {
+watch([tab,skill,level,terrain,region], () => {
   const params = new URLSearchParams(props.route.split('?')[1] || '')
   params.set('tab',String(tab.value))
   params.set('skill',String(skill.value))
   params.set('level',String(level.value))
   params.set('terrain',String(terrain.value))
+  params.set('region',region.value)
   const next = `#/raid/${props.boss.id}?${params}`
   if (location.hash !== next) history.replaceState(null,'',next)
 })
@@ -75,6 +88,7 @@ function navigate(delta:number) {
     params.set('skill',String(skill.value))
     params.set('level',String(level.value))
     params.set('terrain',String(terrain.value))
+    params.set('region',region.value)
     location.replace(`#/raid/${next.id}?${params}`)
   }
 }
@@ -136,8 +150,8 @@ onUnmounted(() => window.removeEventListener('keydown',keyboard))
           <h3>{{tabs[tab]}}</h3>
           <div class="summary">{{boss.name}}　 /　{{levels[level]}}　 /　{{terrainName}}</div>
           <RaidIntel :raid="boss.data" :armor="armor" :attack="attack" :level="level" :tab="tab"
-            :levels="levels.slice(0,boss.data.maxDifficulty+1)" :skill="skill"
-            @inspect="inspectSkill" @navigate="tab=$event"/>
+            :levels="levels.slice(0,boss.data.maxDifficulty+1)" :skill="skill" :region="region"
+            @inspect="inspectSkill" @navigate="tab=$event" @region="region=$event"/>
         </div>
       </div>
     </div>

@@ -43,6 +43,23 @@ try {
   assert.ok(await lineups.count() > 0)
   assert.ok(await lineups.first().locator('.lineup-member img').evaluateAll(images =>
     images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0)))
+
+  await page.goto(`${process.env.ATLAS_URL || 'http://127.0.0.1:5173'}/#/raid/HOD?tab=4&level=5&terrain=0`)
+  const server = page.getByLabel('切换服务器')
+  await server.selectOption('jp')
+  assert.equal(await server.inputValue(),'jp')
+  assert.match(page.url(),/region=jp/)
+  assert.equal(await page.locator('.student-recommendation').count(),26)
+  assert.match(await page.locator('.recommendation-meta').innerText(),/日服/)
+  await page.getByText('推荐阵容',{exact:true}).click()
+  assert.equal(await page.locator('.lineup-card').count(),10)
+  assert.equal(await server.inputValue(),'jp')
+
+  await page.goto(`${process.env.ATLAS_URL || 'http://127.0.0.1:5173'}/#/raid/Chesed?tab=4&region=jp`)
+  assert.equal(await page.getByLabel('切换服务器').inputValue(),'jp')
+  assert.match(await page.locator('.empty-recommendation').innerText(),/日服没有该 Boss/)
+  await page.getByLabel('切换服务器').selectOption('cn')
+  assert.equal(await page.locator('.student-recommendation').count(),26)
   assert.deepEqual(errors,[])
   console.log('raid integrations passed')
 } finally {
