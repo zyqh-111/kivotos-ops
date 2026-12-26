@@ -33,8 +33,16 @@ try {
   assert.equal(await page.locator('.popup a').filter({hasText:'切赛德'}).count(),1)
   await page.locator('.popup a').filter({hasText:'切赛德'}).click()
   await page.getByText('推荐学生',{exact:true}).click()
-  assert.equal(await page.locator('.recommendation-list > div').count() > 0, true)
-  assert.equal(await page.getByText(/数据来源：arona.icu/).count(),1)
+  const students = page.locator('.student-recommendation')
+  assert.ok(await students.count() > 0)
+  assert.ok(await students.first().locator('img').evaluate(image => image.complete && image.naturalWidth > 0))
+  assert.ok(await students.first().getByText(/使用率/).count())
+  assert.equal(await page.getByText(/数据来源：arona.icu/).count(),0)
+  await page.getByText('推荐阵容',{exact:true}).click()
+  const lineups = page.locator('.lineup-card')
+  assert.ok(await lineups.count() > 0)
+  assert.ok(await lineups.first().locator('.lineup-member img').evaluateAll(images =>
+    images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0)))
   assert.deepEqual(errors,[])
   console.log('raid integrations passed')
 } finally {

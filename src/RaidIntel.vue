@@ -2,18 +2,20 @@
 import { computed, ref, watch } from 'vue'
 import { ChevronRight } from 'lucide-vue-next'
 import { raidSkills, skillDescription, type RaidBossData, type RaidUnitData } from './raid-data'
-import { raidRecommendations, recommendationRegionLabel, recommendationSourceLabel } from './raid-recommendation-data'
+import { raidRecommendations, recommendationRegionLabel } from './raid-recommendation-data'
 
 const props = defineProps<{
   raid:RaidBossData, armor:string, attack:string, level:number, levels:string[], tab:number, skill:number
 }>()
 defineEmits<{inspect:[i:number],navigate:[tab:number]}>()
 const skillImages = import.meta.glob<string>('../images/skill/raid/*.webp', { eager:true, import:'default' })
+const studentIcons = import.meta.glob<string>('../images/student/icon/*.webp', { eager:true, import:'default' })
 const skills = computed(() => (props.raid.difficulties[props.level]?.skillIds ?? [])
   .map(id => ({ id, ...raidSkills[id] }))
   .filter(skill => skill.name))
 const selectedSkill = computed(() => skills.value[props.skill] ?? skills.value[0])
 const skillImage = (icon: string) => skillImages[`../images/skill/raid/${icon}.webp`]
+const studentIcon = (id: number) => studentIcons[`../images/student/icon/${id}.webp`]
 const skillTypeNames: Record<string,string> = {
   Ex:'EX技能', Normal:'普通技能', Public:'公开技能', Passive:'被动技能', ExtraPassive:'额外被动',
 }
@@ -29,6 +31,8 @@ const recommendationMeta = computed(() => raidRecommendations.seasons.find(item 
   (item as { raidDevName?: string }).raidDevName === props.raid.devName
   && (item as { region?: string }).region === raidRecommendations.policy.defaultRegion,
 ) as { rankRange?:string; sampleSize?:number; sourceIds?:string[] } | undefined)
+const maxUsageRate = computed(() => Math.max(0, ...(recommendation.value?.students ?? []).map(student => student.usageRate)))
+const usageWidth = (rate: number) => `${maxUsageRate.value ? Math.max(0, rate / maxUsageRate.value * 100) : 0}%`
 const availableRecommendationBosses = computed(() => raidRecommendations.recommendations
   .map(item => (item as { raidDevName?: string }).raidDevName)
   .filter(Boolean)
@@ -149,26 +153,39 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
         <span>{{recommendationRegionLabel(recommendation.region)}} · {{recommendation.season}}</span>
         <span>{{recommendationMeta?.rankRange ?? '排名范围未提供'}}</span>
         <span>样本 {{recommendationMeta?.sampleSize?.toLocaleString('zh-CN') ?? '—'}}</span>
-        <span>{{(recommendationMeta?.sourceIds ?? []).map(recommendationSourceLabel).join('、') || '来源未提供'}}</span>
-        <a class="recommendation-source" href="https://arona.icu/raidRank" target="_blank" rel="noreferrer">数据来源：arona.icu 总力战档线</a>
       </div>
       <template v-if="recommendation && tab===4">
         <h4>推荐学生</h4>
         <div class="recommendation-list">
-          <div v-for="(student,index) in recommendation.students ?? []" :key="`${student.studentId}-${index}`">
-            <b>{{index + 1}}</b>
-            <a :href="`#/students/${student.studentId}`">{{student.name ?? `学生 ${student.studentId}`}}</a>
-            <span>使用率 {{(student.usageRate * 100).toFixed(2)}}% · 出场 {{student.appearances.toLocaleString('zh-CN')}} 次</span>
-          </div>
+          <article v-for="(student,index) in recommendation.students ?? []" :key="`${student.studentId}-${index}`" class="student-recommendation">
+            <b class="student-rank">{{index + 1}}</b>
+            <a class="student-link" :href="`#/students/${student.studentId}`" :aria-label="`查看第 ${index + 1} 位推荐学生图鉴`">
+              <img :src="studentIcon(student.studentId)" alt="" loading="lazy">
+            </a>
+            <div class="usage">
+              <div><span>使用率</span><strong>{{(student.usageRate * 100).toFixed(2)}}%</strong></div>
+              <span class="usage-track" aria-hidden="true"><i :style="{width:usageWidth(student.usageRate)}"></i></span>
+            </div>
+          </article>
         </div>
       </template>
       <template v-else-if="recommendation && tab===5">
         <h4>推荐阵容</h4>
         <div class="lineup-list">
-          <div v-for="(lineup,index) in recommendation.lineups ?? []" :key="`${lineup.rank}-${index}`">
-            <b>第 {{lineup.rank}} 名</b>
-            <span>{{lineup.members.map(member => `${member.name ?? `学生 ${member.studentId}`}${member.assist ? '（借用）' : ''}`).join(' · ')}} · 出现 {{lineup.count?.toLocaleString('zh-CN') ?? '—'}} 次</span>
-          </div>
+          <article v-for="(lineup,index) in recommendation.lineups ?? []" :key="`${lineup.rank}-${index}`" class="lineup-card">
+            <div class="lineup-heading">
+              <b>第 {{lineup.rank}} 名</b>
+              <span>出现 <strong>{{lineup.count?.toLocaleString('zh-CN') ?? '—'}}</strong> 次</span>
+            </div>
+            <div class="lineup-members">
+              <div v-for="(member,memberIndex) in lineup.members" :key="`${member.studentId}-${memberIndex}`" class="lineup-member">
+                <a :href="`#/students/${member.studentId}`" :title="member.name ?? `学生 ${member.studentId}`">
+                  <img :src="studentIcon(member.studentId)" :alt="member.name ?? `学生 ${member.studentId}`" loading="lazy">
+                </a>
+                <span v-if="member.assist" class="assist-label">借用</span>
+              </div>
+            </div>
+          </article>
         </div>
       </template>
       <p v-else class="empty-recommendation">
@@ -181,38 +198,51 @@ function phaseDescription(phase: RaidUnitData['phases'][number]) {
 </template>
 
 <style scoped>
-.intel-body { container-type:inline-size; font-size:14px; line-height:1.65; color:#d4e7f5; padding-bottom:18px }
-h4 { margin:24px 0 11px; color:#f4fbff; font-size:15px; border-left:3px solid var(--accent); padding:2px 0 2px 10px }
+.intel-body { container-type:inline-size; font-size:15px; line-height:1.7; color:#dceaf4; padding-bottom:18px }
+h4 { margin:26px 0 12px; color:#f4fbff; font-size:16px; border-left:3px solid var(--accent); padding:3px 0 3px 10px }
 p { margin:10px 0 }
 .features,.skills,.members { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px }
-.recommendation-meta { display:flex; flex-wrap:wrap; gap:6px 12px; margin:14px 0; color:#a9c8db; font-size:12px }
-.recommendation-source { display:inline; width:auto; max-width:none; padding:0; border:0; background:none; color:#70e2ff; text-decoration:underline }
-.recommendation-list { display:grid; gap:6px }
-.recommendation-list div { display:grid; grid-template-columns:28px minmax(0,1fr); gap:8px; padding:8px 10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
-.recommendation-list b { color:#70e2ff }
+.recommendation-meta { display:flex; flex-wrap:wrap; gap:8px 18px; margin:16px 0 20px; padding:11px 13px; border-left:2px solid var(--accent); background:#123047a8; color:#c1d9e8; font-size:13px }
+.recommendation-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px }
+.student-recommendation { display:grid; grid-template-columns:28px 64px minmax(0,1fr); align-items:center; gap:12px; min-width:0; padding:10px 12px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294080 }
+.student-rank { color:#70e2ff; font-variant-numeric:tabular-nums }
+.student-link { display:block; width:64px; max-width:none; padding:0; overflow:hidden; border:1px solid #79ccfa52; border-radius:6px; background:#183850; aspect-ratio:1 }
+.student-link img { display:block; width:100%; height:100%; object-fit:cover }
+.usage { display:grid; gap:7px; min-width:0; color:#c9dce9; font-size:13px }
+.usage > div { display:flex; justify-content:space-between; gap:8px }
+.usage strong { color:#f1fbff; font-variant-numeric:tabular-nums }
+.usage-track { display:block; height:5px; overflow:hidden; border-radius:3px; background:#52718466 }
+.usage-track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#24a9d7,#75e4f5) }
 .lineup-list { display:grid; gap:8px }
-.lineup-list div { display:grid; gap:4px; padding:10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
-.lineup-list b { color:#70e2ff; font-size:12px }
+.lineup-card { display:grid; gap:12px; padding:12px 14px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294080 }
+.lineup-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; color:#bcd4e3; font-size:13px }
+.lineup-heading b { color:#70e2ff }
+.lineup-heading strong { color:#effaff; font-variant-numeric:tabular-nums }
+.lineup-members { display:flex; flex-wrap:wrap; gap:10px }
+.lineup-member { position:relative }
+.lineup-member a { display:block; width:56px; max-width:none; aspect-ratio:1; padding:0; overflow:hidden; border:1px solid #79ccfa52; border-radius:6px; background:#183850 }
+.lineup-member img { display:block; width:100%; height:100%; object-fit:cover }
+.assist-label { position:absolute; right:-5px; bottom:-5px; padding:1px 5px; border:1px solid #bcefff88; border-radius:3px; background:#125174; color:#e8fbff; font-size:10px; line-height:1.4 }
 .empty-recommendation { padding:14px; border:1px dashed #79ccfa50; border-radius:6px; color:#a9c8db }
 button,a { display:flex; align-items:center; gap:6px; border:1px solid #6ad9ff42; box-shadow:none; background:#58a9db12; border-radius:6px; color:#c5f4ff; padding:8px; font:inherit; transition:background-color .2s,border-color .2s,color .2s }
 button:hover,a:hover,button[aria-pressed=true] { background:#1687b938; border-color:#62dcff; color:white }
 button:focus-visible,a:focus-visible,select:focus-visible { outline:2px solid #72e6ff; outline-offset:2px }
 svg { width:15px; height:15px }
 .overview-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0 4px }
-.overview-stats div { display:grid; gap:4px; min-width:0; padding:10px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294080 }
-.overview-stats small { color:#a9c8db; font-size:12px }
+.overview-stats div { display:grid; gap:5px; min-width:0; padding:12px; border:1px solid #79ccfa3d; border-radius:6px; background:linear-gradient(145deg,#14364e,#0b263b) }
+.overview-stats small { color:#bed3e0; font-size:13px }
 .overview-stats b { color:#effaff; font-size:15px; overflow-wrap:anywhere }
-.unit-summary { padding:10px 12px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294050 }
+.unit-summary { padding:12px 14px; border:1px solid #79ccfa3d; border-radius:6px; background:#102d43 }
 .unit-summary + .unit-summary { margin-top:8px }
 .unit-summary > b { color:#effaff }
 .skills { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
 .skills button { min-width:0; min-height:88px; flex-direction:column; justify-content:flex-start; text-align:center; font-size:13px; border-radius:6px; padding:10px 8px }
 .skills img { width:44px; height:44px; object-fit:contain }
-.skill-description { white-space:pre-line; overflow-wrap:anywhere }
-.skill-meta { grid-template-columns:1fr auto }
+.skill-description { white-space:pre-line; overflow-wrap:anywhere; color:#e2edf5; font-size:15px; line-height:1.85; padding:14px 16px; border-left:2px solid #67d9f0; background:#102d43 }
+.skill-meta { grid-template-columns:1fr auto; padding:12px 14px; border:1px solid #79ccfa30; border-radius:6px; background:#0b294080 }
 .skill-brief { padding:10px 0; border-bottom:1px solid #79ccfa26 }
 .skill-brief > b { color:#f4fbff }
-.phase { display:grid; grid-template-columns:72px 104px minmax(0,1fr); align-items:start; gap:8px; padding:10px 0; border-bottom:1px solid #79ccfa26 }
+.phase { display:grid; grid-template-columns:72px 104px minmax(0,1fr); align-items:start; gap:8px; padding:12px 10px; border-bottom:1px solid #79ccfa26; background:#0d294080 }
 .phase time { display:inline-flex; align-items:center; justify-content:center; min-height:27px; padding:0 6px; border:1px solid #58c6e938; border-radius:6px; background:#0b2940 }
 time,td:not(:first-child),dd { color:#70e2ff; font-variant-numeric:tabular-nums }
 .comparison { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 12px; color:#c5ddeb }
@@ -242,5 +272,9 @@ a span { font-size:12px }
   .overview-stats { gap:5px }
   .overview-stats div { padding:8px 6px }
   .overview-stats b { font-size:13px }
+  .student-recommendation { grid-template-columns:24px 56px minmax(0,1fr); gap:9px; padding:9px }
+  .student-link { width:56px }
+  .lineup-member a { width:48px }
+  .recommendation-meta { gap:6px 12px }
 }
 </style>
